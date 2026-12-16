@@ -2,14 +2,13 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>人嚟，打五十大阪 (1/3 – 1/9) 日系手帳 App</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Courier+Prime:wght@400;700&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet" />
   <script>
-    // Configure custom font families for Tailwind utility classes
     tailwind.config = {
       theme: {
         extend: {
@@ -24,7 +23,13 @@
     };
   </script>
   <style>
-    /* Hide horizontal scrollbars on pill/tab strips while preserving scroll */
+    input,
+    textarea,
+    select {
+      font-size: 16px;
+      touch-action: manipulation;
+    }
+
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -33,7 +38,6 @@
       scrollbar-width: none;
     }
 
-    /* Warm mocha paper & subtle grid background */
     .mocha-paper-bg {
       background-color: #F5EFE8;
       background-image:
@@ -43,7 +47,6 @@
       background-size: 20px 20px, 24px 24px, 24px 24px;
     }
 
-    /* Scrapbook board outer frame & inner dashed notebook sheet */
     .scrapbook-board-outer {
       position: relative;
       padding: 6px;
@@ -67,7 +70,6 @@
       box-shadow: inset 0 1px 4px rgba(84, 58, 36, 0.12);
     }
 
-    /* Decorative washi tape strips on the cover banner */
     .washi-tape {
       position: absolute;
       height: 11px;
@@ -107,7 +109,6 @@
         );
     }
 
-    /* Polaroid frame and red travel stamp */
     .polaroid-card {
       background-color: #FFFDF9;
       padding: 4px 4px 14px 4px;
@@ -132,7 +133,6 @@
       line-height: 1.1;
     }
 
-    /* Smooth bottom-up modal entrance */
     @keyframes sheetIn {
       from {
         transform: translateY(16px);
@@ -143,17 +143,8 @@
         opacity: 1;
       }
     }
-
     .animate-sheet {
       animation: sheetIn 0.2s ease-out forwards;
-    }
-
-    /* Prevent iOS Safari and mobile browsers from zooming in on form focus */
-    input,
-    textarea,
-    select {
-      font-size: 16px !important;
-      touch-action: manipulation;
     }
   </style>
 </head>
@@ -646,7 +637,7 @@
         </p>
         <textarea id="cloud-firebase-config-input" rows="4"
           placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'
-          class="w-full px-3 py-2 rounded-xl bg-[#FCFBF9] border border-[#D8C2AA] text-[#3A2B22] font-mono text-[11px]"></textarea>
+          class="w-full px-3 py-2 rounded-xl bg-[#FCFBF9] border border-[#D8C2AA] text-[#3A2B22] font-mono text-xs"></textarea>
         <div class="flex justify-end">
           <button type="button" onclick="saveFirebaseConfigFromModal()"
             class="px-3.5 py-1.5 rounded-xl bg-[#5C4033] hover:bg-[#462F24] text-white font-bold transition">
@@ -664,7 +655,428 @@
     </div>
   </div>
 
-  <!-- 主應用程式邏輯（先載入狀態並暴露 window.appState / window.renderApp / window.saveState） -->
+  <!-- 雲端同步模組 -->
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+    import {
+      getAuth,
+      signInAnonymously,
+      signInWithCustomToken
+    } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      onSnapshot
+    } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+
+    const ROOM_STORAGE_KEY = 'osaka_hitogoi_50_sync_room_v1';
+    const FB_CONFIG_STORAGE_KEY = 'osaka_hitogoi_50_fb_config_v1';
+    const DEFAULT_ROOM_ID = 'osaka-1319-shared-room';
+
+    let cloudDb = null;
+    let cloudUser = null;
+    let cloudAppId = 'osaka-hitogoi-50';
+    let currentRoomId = DEFAULT_ROOM_ID;
+    let unsubscribeTripDoc = null;
+    let unsubscribeShoppingDoc = null;
+    let isApplyingCloudUpdate = false;
+    let pushTripTimer = null;
+    let pushShoppingTimer = null;
+
+    function getUrlRoomParam() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const r = (params.get('room') || '').trim();
+        return r ? r.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) : '';
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function resolveInitialRoomId() {
+      const fromUrl = getUrlRoomParam();
+      if (fromUrl) {
+        try {
+          localStorage.setItem(ROOM_STORAGE_KEY, fromUrl);
+        } catch (e) {}
+        return fromUrl;
+      }
+      try {
+        const saved = localStorage.getItem(ROOM_STORAGE_KEY);
+        if (saved && saved.trim()) return saved.trim();
+      } catch (e) {}
+      return DEFAULT_ROOM_ID;
+    }
+
+    function resolveFirebaseConfig() {
+      try {
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+          return typeof __firebase_config === 'string'
+            ? JSON.parse(__firebase_config)
+            : __firebase_config;
+        }
+      } catch (e) {}
+
+      try {
+        const saved = localStorage.getItem(FB_CONFIG_STORAGE_KEY);
+        if (saved) {
+          return JSON.parse(saved);
+        }
+      } catch (e) {}
+
+      return null;
+    }
+
+    function resolveAppId() {
+      try {
+        if (typeof __app_id !== 'undefined' && __app_id) {
+          return String(__app_id);
+        }
+      } catch (e) {}
+      return 'osaka-hitogoi-50';
+    }
+
+    function updateSyncBadgeUI(text, mode = 'idle') {
+      const badge = document.getElementById('cloud-sync-status-badge');
+      const headerPill = document.getElementById('header-sync-pill');
+      if (badge) {
+        badge.textContent = text;
+        badge.className = mode === 'live'
+          ? 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#E6F2E9] text-[#2F6B43]'
+          : mode === 'warn'
+            ? 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#FBECE8] text-[#9E4730]'
+            : 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#EFE3D5] text-[#6F4E37]';
+      }
+      if (headerPill) {
+        headerPill.textContent = mode === 'live' ? `☁️ 已同步 · ${currentRoomId}` : '☁️ 同步設定';
+      }
+    }
+
+    function getShareRoomUrl() {
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set('room', currentRoomId);
+        return url.toString();
+      } catch (e) {
+        return `${window.location.pathname}?room=${encodeURIComponent(currentRoomId)}`;
+      }
+    }
+
+    function extractTripSnapshot(state) {
+      return {
+        tripTitle: state.tripTitle || '人嚟，打五十大阪',
+        coverPhoto: state.coverPhoto || DEFAULT_COVER_PHOTO,
+        metroMap: state.metroMap || { image: DEFAULT_METRO_MAP, note: '' },
+        days: state.days || [],
+        settle: state.settle || { settleUrl: SETTLE_UP_URL },
+        currency: state.currency || { jpyInput: '5000', hkdInput: '', rateJpyToHkd: '0.052' },
+        jpcards: state.jpcards || createDefaultState().jpcards,
+        updatedAt: Date.now()
+      };
+    }
+
+    function extractShoppingSnapshot(state) {
+      const shop = state.shopping || createDefaultState().shopping;
+      return {
+        activeList: shop.activeList || 'shared',
+        activeCategory: shop.activeCategory || '全部',
+        categories: Array.isArray(shop.categories) && shop.categories.length
+          ? shop.categories
+          : ['藥妝', '零食', '扭蛋周邊', '手信', '其他'],
+        items: Array.isArray(shop.items) ? shop.items : [],
+        updatedAt: Date.now()
+      };
+    }
+
+    function getTripDocRef() {
+      return doc(cloudDb, 'artifacts', cloudAppId, 'public', 'data', `trip_${currentRoomId}`);
+    }
+
+    function getShoppingDocRef() {
+      return doc(cloudDb, 'artifacts', cloudAppId, 'public', 'data', `shopping_${currentRoomId}`);
+    }
+
+    async function writeTripToCloud() {
+      if (!cloudDb || !cloudUser || isApplyingCloudUpdate) return;
+      try {
+        await setDoc(getTripDocRef(), extractTripSnapshot(window.appState), { merge: true });
+        updateSyncBadgeUI(`已同步 · ${currentRoomId}`, 'live');
+      } catch (err) {
+        updateSyncBadgeUI('同步失敗，請檢查權限', 'warn');
+      }
+    }
+
+    async function writeShoppingToCloud() {
+      if (!cloudDb || !cloudUser || isApplyingCloudUpdate) return;
+      try {
+        await setDoc(getShoppingDocRef(), extractShoppingSnapshot(window.appState), { merge: true });
+        updateSyncBadgeUI(`購物已同步 · ${currentRoomId}`, 'live');
+      } catch (err) {
+        updateSyncBadgeUI('購物同步失敗', 'warn');
+      }
+    }
+
+    window.scheduleCloudPush = function (scope = 'all') {
+      if (!cloudDb || !cloudUser || isApplyingCloudUpdate) return;
+      if (scope === 'trip' || scope === 'all') {
+        clearTimeout(pushTripTimer);
+        pushTripTimer = setTimeout(writeTripToCloud, 350);
+      }
+      if (scope === 'shopping' || scope === 'all') {
+        clearTimeout(pushShoppingTimer);
+        pushShoppingTimer = setTimeout(writeShoppingToCloud, 250);
+      }
+    };
+
+    window.pushFullStateToCloudNow = async function () {
+      if (!cloudDb || !cloudUser) {
+        showToast('請先設定雲端資料庫');
+        return;
+      }
+      await Promise.all([writeTripToCloud(), writeShoppingToCloud()]);
+      showToast('已將目前內容同步至雲端');
+    };
+
+    function subscribeRoomListeners() {
+      if (unsubscribeTripDoc) {
+        unsubscribeTripDoc();
+        unsubscribeTripDoc = null;
+      }
+      if (unsubscribeShoppingDoc) {
+        unsubscribeShoppingDoc();
+        unsubscribeShoppingDoc = null;
+      }
+      if (!cloudDb || !cloudUser) return;
+
+      const tripRef = getTripDocRef();
+      const shopRef = getShoppingDocRef();
+
+      unsubscribeTripDoc = onSnapshot(
+        tripRef,
+        async (snap) => {
+          try {
+            if (!snap.exists()) {
+              await setDoc(tripRef, extractTripSnapshot(window.appState), { merge: true });
+              return;
+            }
+            const data = snap.data();
+            if (!data) return;
+            isApplyingCloudUpdate = true;
+            if (Array.isArray(data.days) && data.days.length) {
+              window.appState.days = data.days;
+            }
+            if (data.coverPhoto) {
+              window.appState.coverPhoto = data.coverPhoto;
+            }
+            if (data.metroMap) {
+              window.appState.metroMap = {
+                ...window.appState.metroMap,
+                ...data.metroMap
+              };
+            }
+            if (data.settle) {
+              window.appState.settle = {
+                ...window.appState.settle,
+                ...data.settle
+              };
+            }
+            if (data.currency) {
+              window.appState.currency = {
+                ...window.appState.currency,
+                ...data.currency
+              };
+            }
+            if (data.jpcards && Array.isArray(data.jpcards.cards)) {
+              window.appState.jpcards = {
+                ...window.appState.jpcards,
+                categories: data.jpcards.categories || window.appState.jpcards.categories,
+                cards: data.jpcards.cards
+              };
+            }
+            window.saveState({ skipCloud: true });
+            window.renderApp();
+            updateSyncBadgeUI(`即時同步中 · ${currentRoomId}`, 'live');
+          } finally {
+            isApplyingCloudUpdate = false;
+          }
+        },
+        () => {
+          updateSyncBadgeUI('雲端讀取受限，請檢查規則', 'warn');
+        }
+      );
+
+      unsubscribeShoppingDoc = onSnapshot(
+        shopRef,
+        async (snap) => {
+          try {
+            if (!snap.exists()) {
+              await setDoc(shopRef, extractShoppingSnapshot(window.appState), { merge: true });
+              return;
+            }
+            const data = snap.data();
+            if (!data) return;
+            isApplyingCloudUpdate = true;
+            if (Array.isArray(data.categories) && data.categories.length) {
+              window.appState.shopping.categories = data.categories;
+            }
+            if (Array.isArray(data.items)) {
+              window.appState.shopping.items = data.items;
+            }
+            if (data.activeList) {
+              window.appState.shopping.activeList = data.activeList;
+            }
+            if (data.activeCategory) {
+              window.appState.shopping.activeCategory = data.activeCategory;
+            }
+            window.saveState({ skipCloud: true });
+            window.renderApp();
+            updateSyncBadgeUI(`購物即時同步中 · ${currentRoomId}`, 'live');
+          } finally {
+            isApplyingCloudUpdate = false;
+          }
+        },
+        () => {
+          updateSyncBadgeUI('購物同步連線異常', 'warn');
+        }
+      );
+    }
+
+    async function initCloudSync() {
+      currentRoomId = resolveInitialRoomId();
+      cloudAppId = resolveAppId();
+      const fbConfig = resolveFirebaseConfig();
+
+      if (!fbConfig || !fbConfig.apiKey || !fbConfig.projectId) {
+        updateSyncBadgeUI('未設定雲端（僅本機）', 'idle');
+        return;
+      }
+
+      try {
+        updateSyncBadgeUI('正在連線雲端...', 'idle');
+        const app = initializeApp(fbConfig);
+        const auth = getAuth(app);
+        cloudDb = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        cloudUser = auth.currentUser;
+        if (!cloudUser) {
+          updateSyncBadgeUI('登入失敗', 'warn');
+          return;
+        }
+
+        subscribeRoomListeners();
+        updateSyncBadgeUI(`已連線 · ${currentRoomId}`, 'live');
+      } catch (err) {
+        updateSyncBadgeUI('雲端連線失敗', 'warn');
+      }
+    }
+
+    window.openCloudSyncModal = function () {
+      const roomInput = document.getElementById('cloud-room-id-input');
+      const linkPreview = document.getElementById('cloud-share-link-preview');
+      const cfgInput = document.getElementById('cloud-firebase-config-input');
+
+      if (roomInput) roomInput.value = currentRoomId;
+      if (linkPreview) linkPreview.textContent = getShareRoomUrl();
+      if (cfgInput) {
+        try {
+          cfgInput.value = localStorage.getItem(FB_CONFIG_STORAGE_KEY) || '';
+        } catch (e) {}
+      }
+      document.getElementById('cloud-sync-modal').classList.remove('hidden');
+    };
+
+    window.closeCloudSyncModal = function () {
+      document.getElementById('cloud-sync-modal').classList.add('hidden');
+    };
+
+    window.applyCloudRoomId = async function () {
+      const input = document.getElementById('cloud-room-id-input');
+      const raw = (input?.value || '').trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40);
+      if (!raw) {
+        showToast('請輸入有效的房號（英數字或 - _）');
+        return;
+      }
+      currentRoomId = raw;
+      try {
+        localStorage.setItem(ROOM_STORAGE_KEY, currentRoomId);
+        const url = new URL(window.location.href);
+        url.searchParams.set('room', currentRoomId);
+        window.history.replaceState({}, '', url.toString());
+      } catch (e) {}
+
+      const linkPreview = document.getElementById('cloud-share-link-preview');
+      if (linkPreview) linkPreview.textContent = getShareRoomUrl();
+
+      if (cloudDb && cloudUser) {
+        subscribeRoomListeners();
+        await Promise.all([writeTripToCloud(), writeShoppingToCloud()]);
+      }
+      window.renderApp();
+      showToast(`已切換至同步房號：${currentRoomId}`);
+    };
+
+    window.copyCloudShareLink = function () {
+      const shareUrl = getShareRoomUrl();
+      const helper = document.createElement('textarea');
+      helper.value = shareUrl;
+      helper.setAttribute('readonly', '');
+      helper.style.position = 'fixed';
+      helper.style.opacity = '0';
+      document.body.appendChild(helper);
+      helper.select();
+      try {
+        document.execCommand('copy');
+        showToast('已複製朋友同步連結');
+      } catch (err) {
+        showToast('複製失敗，請手動複製');
+      } finally {
+        document.body.removeChild(helper);
+      }
+    };
+
+    window.saveFirebaseConfigFromModal = async function () {
+      const raw = (document.getElementById('cloud-firebase-config-input')?.value || '').trim();
+      if (!raw) {
+        showToast('請先貼上 Firebase Config JSON');
+        return;
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        if (!parsed.apiKey || !parsed.projectId) {
+          showToast('JSON 需包含 apiKey 與 projectId');
+          return;
+        }
+        localStorage.setItem(FB_CONFIG_STORAGE_KEY, JSON.stringify(parsed));
+        await initCloudSync();
+        if (cloudDb && cloudUser) {
+          await Promise.all([writeTripToCloud(), writeShoppingToCloud()]);
+          window.renderApp();
+          showToast('雲端設定已儲存並開始同步');
+        }
+      } catch (err) {
+        showToast('JSON 格式不正確，請重新檢查');
+      }
+    };
+
+    if (typeof window.whenAppReady === 'function') {
+      window.whenAppReady(() => {
+        initCloudSync();
+      });
+    } else {
+      window.addEventListener('DOMContentLoaded', () => {
+        initCloudSync();
+      });
+    }
+  </script>
+
+  <!-- 主應用程式邏輯 -->
   <script>
     const STORAGE_KEY = 'osaka_hitogoi_50_mocha_app_v3';
     const DEFAULT_COVER_PHOTO = 'DEFAULT_TSUTENKAKU_SVG';
@@ -711,9 +1123,71 @@
       }
     };
 
+    const JP_COUNTER_OPTIONS = [
+      { key: 'tsu', label: '個／件（通用）', suffixJp: 'つ', suffixRomaji: 'tsu', hint: '1–10 常用「ひとつ、ふたつ…」；超過 10 也可直接用數字＋個（こ）' },
+      { key: 'nin', label: '人（用餐人數）', suffixJp: '人', suffixRomaji: 'nin', hint: '1人 hitori、2人 futari、3人〜用數字＋にん（3人 sannin）' },
+      { key: 'en', label: '円（日圓金額）', suffixJp: '円', suffixRomaji: 'en', hint: '價格與找零金額常用單位' },
+      { key: 'ko', label: '個（小物品／餐食）', suffixJp: '個', suffixRomaji: 'ko', hint: '1個 ikko、6個 rokko、8個 hakko、10個 jukko' },
+      { key: 'mai', label: '張／片（票券／薄物）', suffixJp: '枚', suffixRomaji: 'mai', hint: '車票、明信片、薄片食物常用' },
+      { key: 'hon', label: '瓶／支／罐（長條物）', suffixJp: '本', suffixRomaji: 'hon', hint: '飲料瓶、雨傘等常用（1本 ippon、3本 sanbon、6本 roppon）' },
+      { key: 'hai', label: '杯（飲品／湯碗）', suffixJp: '杯', suffixRomaji: 'hai', hint: '咖啡、飲料、拉麵等常用（1杯 ippai、3杯 sanbai、6杯 roppai）' }
+    ];
+
+    const JP_BLANK_TEMPLATES = [
+      {
+        id: 'tpl-where',
+        category: '購物免稅',
+        title: '請問〇〇在哪裡？',
+        template: '〇〇はどこにありますか？',
+        romajiTemplate: '{slot} wa doko ni arimasu ka?',
+        placeholder: '例：免税カウンター / 抹茶キットカット / トイレ',
+        presets: ['免税カウンター', 'お土産コーナー', 'トイレ', 'レジ'],
+        note: '把 〇〇 換成想找的專櫃、商品或洗手間，指給店員看很實用'
+      },
+      {
+        id: 'tpl-no-add',
+        category: '餐廳點餐',
+        title: '請不要加〇〇',
+        template: '〇〇抜きでお願いします。',
+        romajiTemplate: '{slot} nuki de onegaishimasu.',
+        placeholder: '例：わさび / ねぎ / 辛いソース',
+        presets: ['わさび', 'ねぎ', '辛いもの', '氷'],
+        note: '點餐或喝飲料時用來去掉不想吃的食材或冰塊'
+      },
+      {
+        id: 'tpl-platform',
+        category: '交通寄放',
+        title: '請問往〇〇的月台在哪裡？',
+        template: '〇〇行きのホームはどこですか？',
+        romajiTemplate: '{slot} yuki no hōmu wa doko desu ka?',
+        placeholder: '例：梅田 / 難波 / 近鉄奈良 / 関西空港',
+        presets: ['梅田', '難波', '近鉄奈良', '関西空港'],
+        note: '搭地鐵、私鐵或 JR 時確認月台方向'
+      },
+      {
+        id: 'tpl-stops',
+        category: '交通寄放',
+        title: '這班車有停〇〇嗎？',
+        template: 'この電車は〇〇に止まりますか？',
+        romajiTemplate: 'Kono densha wa {slot} ni tomarimasu ka?',
+        placeholder: '例：心斎橋 / 動物園前 / 河原町',
+        presets: ['心斎橋', '動物園前', '中崎町', '京都河原町'],
+        note: '搭急行或特急列車前用來確認是否停靠目標站'
+      },
+      {
+        id: 'tpl-color-size',
+        category: '購物免稅',
+        title: '〇〇有別的顏色／尺寸嗎？',
+        template: '〇〇の他の色やサイズはありますか？',
+        romajiTemplate: '{slot} no hoka no iro ya saizu wa arimasu ka?',
+        placeholder: '例：この服 / このバッグ / この靴',
+        presets: ['この服', 'このバッグ', 'この帽子'],
+        note: '逛服飾或選物店時指著商品詢問其他款式或尺寸'
+      }
+    ];
+
     let viewingScheduleId = null;
 
-    // Build a Google Maps search URL or pass through an existing HTTP(S) URL
     function buildMapUrl(rawLocation, fallbackQuery) {
       const val = (rawLocation || '').trim();
       if (/^https?:\/\//i.test(val)) {
@@ -723,7 +1197,6 @@
       return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
     }
 
-    // Default Tsutenkaku Polaroid illustration SVG
     function getDefaultTsutenkakuSvg(sizeClass = 'w-full h-full') {
       return `
         <svg viewBox="0 0 180 200" class="${sizeClass} block" xmlns="http://www.w3.org/2000/svg">
@@ -767,7 +1240,6 @@
       `;
     }
 
-    // Default Osaka Metro schematic diagram SVG
     function getDefaultMetroSvg() {
       return `
         <svg viewBox="0 0 640 420" class="w-full h-auto block rounded-xl" xmlns="http://www.w3.org/2000/svg">
@@ -776,50 +1248,300 @@
           <text x="36" y="44" font-family="Noto Serif TC, serif" font-size="18" font-weight="700" fill="#3A2B22">Osaka Metro 常用路線示意圖</text>
           <text x="36" y="64" font-family="Inter, sans-serif" font-size="11" fill="#7C5F49">點擊上方「編輯路線圖」可上傳或貼上完整大阪地鐵路線圖</text>
 
-          <!-- 御堂筋線 (紅線 M) -->
           <line x1="250" y1="88" x2="250" y2="365" stroke="#D64550" stroke-width="7" stroke-linecap="round" />
-          <!-- 谷町線 (紫線 T) -->
           <line x1="395" y1="95" x2="395" y2="355" stroke="#8E549E" stroke-width="7" stroke-linecap="round" />
-          <!-- 中央線 (綠線 C) -->
           <line x1="75" y1="225" x2="555" y2="225" stroke="#3C9A5F" stroke-width="7" stroke-linecap="round" />
-          <!-- 千日前線 (粉紅線 S) -->
           <line x1="145" y1="295" x2="485" y2="295" stroke="#E07A9F" stroke-width="6" stroke-linecap="round" />
 
-          <!-- 梅田 / 東梅田 -->
           <circle cx="250" cy="128" r="8" fill="#FFFDF9" stroke="#D64550" stroke-width="3" />
           <text x="266" y="124" font-family="Noto Sans TC, sans-serif" font-size="13" font-weight="700" fill="#3A2B22">梅田 Umeda</text>
           <circle cx="395" cy="128" r="7" fill="#FFFDF9" stroke="#8E549E" stroke-width="3" />
           <text x="408" y="132" font-family="Noto Sans TC, sans-serif" font-size="12" font-weight="700" fill="#5C4033">東梅田</text>
 
-          <!-- 中崎町 -->
           <circle cx="395" cy="176" r="7" fill="#FFFDF9" stroke="#8E549E" stroke-width="3" />
           <text x="410" y="180" font-family="Noto Sans TC, sans-serif" font-size="12" font-weight="700" fill="#5C4033">中崎町 Nakazaki</text>
 
-          <!-- 本町 -->
           <circle cx="250" cy="225" r="8" fill="#FFFDF9" stroke="#3A2B22" stroke-width="3" />
           <text x="265" y="216" font-family="Noto Sans TC, sans-serif" font-size="12" font-weight="700" fill="#3A2B22">本町 Hommachi</text>
 
-          <!-- 心齋橋 -->
           <circle cx="250" cy="262" r="8" fill="#FFFDF9" stroke="#D64550" stroke-width="3" />
           <text x="266" y="266" font-family="Noto Sans TC, sans-serif" font-size="13" font-weight="700" fill="#3A2B22">心齋橋 Shinsaibashi</text>
 
-          <!-- 難波 -->
           <circle cx="250" cy="318" r="9" fill="#FFFDF9" stroke="#D64550" stroke-width="3.5" />
           <text x="266" y="322" font-family="Noto Sans TC, sans-serif" font-size="13" font-weight="700" fill="#3A2B22">難波 Namba</text>
 
-          <!-- 谷町四丁目 -->
           <circle cx="395" cy="225" r="8" fill="#FFFDF9" stroke="#3A2B22" stroke-width="3" />
           <text x="408" y="216" font-family="Noto Sans TC, sans-serif" font-size="12" font-weight="700" fill="#3A2B22">谷町四丁目（大阪城）</text>
 
-          <!-- 大阪港 -->
           <circle cx="95" cy="225" r="7" fill="#FFFDF9" stroke="#3C9A5F" stroke-width="3" />
           <text x="72" y="250" font-family="Noto Sans TC, sans-serif" font-size="11" font-weight="700" fill="#2F6B43">大阪港</text>
 
-          <!-- 動物園前 / 惠美須町 -->
           <circle cx="250" cy="355" r="7" fill="#FFFDF9" stroke="#D64550" stroke-width="3" />
           <text x="266" y="359" font-family="Noto Sans TC, sans-serif" font-size="12" font-weight="700" fill="#5C4033">動物園前／新世界</text>
         </svg>
       `;
+    }
+
+    function getDefaultJpCardsData() {
+      return {
+        activeCategory: '全部',
+        categories: ['數字數量', '購物免稅', '餐廳點餐', '交通寄放'],
+        addExpanded: false,
+        builderOpen: true,
+        builderNumber: '2',
+        builderCounter: 'tsu',
+        builderTemplateId: 'tpl-where',
+        builderSlotValue: '免税カウンター',
+        newZh: '',
+        newJp: '',
+        newReading: '',
+        newCategory: '數字數量',
+        newNote: '',
+        cards: [
+          // 1. 數字數量
+          {
+            id: 'jp-num-1-10',
+            category: '數字數量',
+            zhLabel: '基本數字 1–10（讀音／量詞）',
+            jpText: '1: いち　2: に　3: さん　4: よん／し　5: ご
+6: ろく　7: なな／しち　8: はち　9: きゅう／く　10: じゅう',
+            reading: '1 ichi · 2 ni · 3 san · 4 yon/shi · 5 go · 6 roku · 7 nana/shichi · 8 hachi · 9 kyū/ku · 10 jū',
+            note: '1–10 泛用數字；若數 1–10 個東西也可說 ひとつ、ふたつ、みっつ、よっつ、いつつ、むっつ、ななつ、やっつ、ここのつ、とお'
+          },
+          {
+            id: 'jp-num-big',
+            category: '數字數量',
+            zhLabel: '百、千、萬與常見金額單位',
+            jpText: '100: ひゃく　300: さんびゃく　600: ろっぴゃく　800: はっぴゃく
+1,000: せん　3,000: さんぜん　10,000: いちまん',
+            reading: '100 hyaku · 300 sanbyaku · 600 roppyaku · 800 happyaku · 1,000 sen · 3,000 sanzen · 10,000 ichiman',
+            note: '看價錢牌或聽店員報價時很常用（例：3,500円 = さんぜん ごひゃくえん）'
+          },
+          {
+            id: 'jp-num-qty',
+            category: '數字數量',
+            zhLabel: '請給我 1 個／2 個／3 個',
+            jpText: '1つ／2つ／3つ ください。',
+            reading: 'Hitotsu / Futatsu / Mittsu kudasai.',
+            note: '買飯糰、點心或小份量商品時可直接指數量或搭配上方互動數字產生器'
+          },
+          {
+            id: 'jp-num-price',
+            category: '數字數量',
+            zhLabel: '請問多少錢？',
+            jpText: 'いくらですか？',
+            reading: 'Ikura desu ka?',
+            note: '沒有標價或想確認總金額時使用'
+          },
+          {
+            id: 'jp-num-change',
+            category: '數字數量',
+            zhLabel: '可以找零嗎？',
+            jpText: 'お釣り（おつり）は出ますか？',
+            reading: 'Otsuri wa demasu ka?',
+            note: '付現或想確認能否找零時使用'
+          },
+          {
+            id: 'jp-num-people',
+            category: '數字數量',
+            zhLabel: '我們有〇位（餐廳人數）',
+            jpText: '〇人（にん）です。',
+            reading: '〇-nin desu. （1人 hitori / 2人 futari / 3人 sannin）',
+            note: '店員問「何名様ですか？（幾位？）」時可比手勢或用上方數字產生器切換人數'
+          },
+
+          // 2. 購物免稅
+          {
+            id: 'jp-shop-taxfree',
+            category: '購物免稅',
+            zhLabel: '請問可以辦理免稅嗎？',
+            jpText: '免税（めんぜい）はできますか？',
+            reading: 'Menzei wa dekimasu ka?',
+            note: '結帳前或去免稅櫃檯時出示'
+          },
+          {
+            id: 'jp-shop-tax-proc',
+            category: '購物免稅',
+            zhLabel: '我要辦理免稅手續',
+            jpText: '免税手続き（めんぜいてつづき）をお願いします。',
+            reading: 'Menzei tetsuzuki o onegaishimasu.',
+            note: '記得準備護照正本'
+          },
+          {
+            id: 'jp-shop-where',
+            category: '購物免稅',
+            zhLabel: '請問〇〇在哪裡？',
+            jpText: '〇〇はどこにありますか？',
+            reading: '〇〇 wa doko ni arimasu ka?',
+            note: '可搭配上方「〇〇」填空產生器填入商品或櫃檯名稱'
+          },
+          {
+            id: 'jp-shop-variant',
+            category: '購物免稅',
+            zhLabel: '有別的顏色／尺寸嗎？',
+            jpText: '他の色（いろ）やサイズはありますか？',
+            reading: 'Hoka no iro ya saizu wa arimasu ka?',
+            note: '逛服飾、鞋包或選物店時很實用'
+          },
+          {
+            id: 'jp-shop-bag-yes',
+            category: '購物免稅',
+            zhLabel: '需要塑膠袋／紙袋',
+            jpText: 'レジ袋／紙袋（かみぶくろ）をお願いします。',
+            reading: 'Rejibukuro / Kamibukuro o onegaishimasu.',
+            note: '部分店家袋子需另外收費'
+          },
+          {
+            id: 'jp-shop-bag-no',
+            category: '購物免稅',
+            zhLabel: '不用袋子',
+            jpText: '袋（ふくろ）は大丈夫（だいじょうぶ）です。',
+            reading: 'Fukuro wa daijōbu desu.',
+            note: '有自備購物袋或直接放包包時使用'
+          },
+          {
+            id: 'jp-shop-pack-sep',
+            category: '購物免稅',
+            zhLabel: '請分開包裝／一起包裝',
+            jpText: '別々に包んでください／一緒に包んでください。',
+            reading: 'Betsubetsu ni tsutsunde kudasai / Issho ni tsutsunde kudasai.',
+            note: '分送手信或同行朋友一起結帳時很方便'
+          },
+
+          // 3. 餐廳點餐
+          {
+            id: 'jp-eat-this',
+            category: '餐廳點餐',
+            zhLabel: '請給我這個／一份這個',
+            jpText: 'これをひとつください。',
+            reading: 'Kore o hitotsu kudasai.',
+            note: '指著菜單、照片或食物模型給店員看最方便'
+          },
+          {
+            id: 'jp-eat-seat',
+            category: '餐廳點餐',
+            zhLabel: '靠窗／安靜的位置可以嗎？',
+            jpText: '奥の席（おくのせき）／静かな席は空いていますか？',
+            reading: 'Oku no seki / Shizuka na seki wa aiteimasu ka?',
+            note: '想找裡面、靠邊或比較安靜的座位時使用'
+          },
+          {
+            id: 'jp-eat-no-add',
+            category: '餐廳點餐',
+            zhLabel: '請不要加〇〇',
+            jpText: '〇〇抜き（ぬき）でお願いします。',
+            reading: '〇〇 nuki de onegaishimasu.',
+            note: '可搭配上方「〇〇」填空產生器填入不想加的配料或冰塊'
+          },
+          {
+            id: 'jp-eat-spicy',
+            category: '餐廳點餐',
+            zhLabel: '不吃辣／少辣',
+            jpText: '辛くしないでください／少し辛めで。',
+            reading: 'Karaku shinaide kudasai / Sukoshi karame de.',
+            note: '點咖哩、拉麵或小吃時調整辣度'
+          },
+          {
+            id: 'jp-eat-takeout',
+            category: '餐廳點餐',
+            zhLabel: '可以外帶／打包嗎？',
+            jpText: '持ち帰り（もちかえり）はできますか？',
+            reading: 'Mochikaeri wa dekimasu ka?',
+            note: '確認餐點能否外帶或打包'
+          },
+          {
+            id: 'jp-eat-bill',
+            category: '餐廳點餐',
+            zhLabel: '請結帳',
+            jpText: 'お会計（おかいけい）をお願いします。',
+            reading: 'Okaikei o onegaishimasu.',
+            note: '用餐完畢準備付款時對店員說'
+          },
+
+          // 4. 交通寄放
+          {
+            id: 'jp-tr-luggage',
+            category: '交通寄放',
+            zhLabel: '請問可以寄放行李嗎？',
+            jpText: '荷物（にもつ）を預かってもらえますか？',
+            reading: 'Nimotsu o azukatte moraemasu ka?',
+            note: '飯店入住前／退房後或寄放隨身行李時使用'
+          },
+          {
+            id: 'jp-tr-platform',
+            category: '交通寄放',
+            zhLabel: '請問往〇〇的月台在哪裡？',
+            jpText: '〇〇行き（ゆき）のホームはどこですか？',
+            reading: '〇〇 yuki no hōmu wa doko desu ka?',
+            note: '可搭配上方「〇〇」填空產生器填入目的地站名'
+          },
+          {
+            id: 'jp-tr-stop',
+            category: '交通寄放',
+            zhLabel: '這班車有停〇〇嗎？',
+            jpText: 'この電車は〇〇に止まりますか？',
+            reading: 'Kono densha wa 〇〇 ni tomarimasu ka?',
+            note: '搭乘急行、準急或特急前確認停靠站'
+          },
+          {
+            id: 'jp-tr-route',
+            category: '交通寄放',
+            zhLabel: '請問這班車有到這裡嗎？',
+            jpText: 'この電車はここに行きますか？',
+            reading: 'Kono densha wa koko ni ikimasu ka?',
+            note: '搭配手機地圖或站名給站務人員看'
+          },
+          {
+            id: 'jp-tr-photo',
+            category: '交通寄放',
+            zhLabel: '可以幫我們拍照嗎？',
+            jpText: '写真（しゃしん）を撮ってもらえますか？',
+            reading: 'Shashin o totte moraemasu ka?',
+            note: '請路人或工作人員幫忙合照時使用'
+          },
+          {
+            id: 'jp-tr-lost',
+            category: '交通寄放',
+            zhLabel: '不好意思，我迷路了',
+            jpText: 'すみません、道（みち）に迷いました。',
+            reading: 'Sumimasen, michi ni mayoimashita.',
+            note: '搭配地圖或目的地名稱向站務員／路人求助'
+          },
+          {
+            id: 'jp-tr-unwell',
+            category: '交通寄放',
+            zhLabel: '不好意思，我身體不舒服',
+            jpText: 'すみません、具合（ぐあい）が悪いです。',
+            reading: 'Sumimasen, guai ga warui desu.',
+            note: '身體不適需要休息或協助時出示'
+          }
+        ]
+      };
+    }
+
+    function mergeJpCardsState(parsedJp, defaultJp) {
+      const base = parsedJp || {};
+      const mergedCategories = Array.from(new Set([
+        ...defaultJp.categories,
+        ...(Array.isArray(base.categories) ? base.categories : [])
+      ]));
+      const existingCards = Array.isArray(base.cards) ? base.cards : [];
+      const existingIds = new Set(existingCards.map(c => c.id));
+      const addedDefaults = defaultJp.cards.filter(c => !existingIds.has(c.id));
+
+      return {
+        ...defaultJp,
+        ...base,
+        categories: mergedCategories,
+        activeCategory: mergedCategories.includes(base.activeCategory) || base.activeCategory === '全部'
+          ? (base.activeCategory || '全部')
+          : '全部',
+        builderNumber: base.builderNumber ?? defaultJp.builderNumber,
+        builderCounter: base.builderCounter || defaultJp.builderCounter,
+        builderTemplateId: base.builderTemplateId || defaultJp.builderTemplateId,
+        builderSlotValue: base.builderSlotValue ?? defaultJp.builderSlotValue,
+        cards: [...addedDefaults, ...existingCards]
+      };
     }
 
     function createDefaultState() {
@@ -1385,42 +2107,7 @@
           hkdInput: '',
           rateJpyToHkd: '0.052'
         },
-        jpcards: {
-          activeCategory: '全部',
-          categories: ['購物免稅', '餐廳點餐', '交通問路'],
-          addExpanded: false,
-          newZh: '',
-          newJp: '',
-          newReading: '',
-          newCategory: '購物免稅',
-          newNote: '',
-          cards: [
-            {
-              id: 'jp-1',
-              category: '購物免稅',
-              zhLabel: '請問可以辦理免稅嗎？',
-              jpText: '免税（めんぜい）はできますか？',
-              reading: 'Menzei wa dekimasu ka?',
-              note: '結帳前或去免稅櫃檯時出示'
-            },
-            {
-              id: 'jp-2',
-              category: '餐廳點餐',
-              zhLabel: '請給我這個／一份這個',
-              jpText: 'これをひとつください。',
-              reading: 'Kore o hitotsu kudasai.',
-              note: '指著菜單或照片給店員看最方便'
-            },
-            {
-              id: 'jp-3',
-              category: '交通問路',
-              zhLabel: '請問這班車有到這裡嗎？',
-              jpText: 'この電車はここに行きますか？',
-              reading: 'Kono densha wa koko ni ikimasu ka?',
-              note: '搭配手機地圖或站名給站務人員看'
-            }
-          ]
-        }
+        jpcards: getDefaultJpCardsData()
       };
     }
 
@@ -1486,26 +2173,17 @@
             ...fallback.currency,
             ...(parsed.currency || {})
           },
-          jpcards: {
-            ...fallback.jpcards,
-            ...(parsed.jpcards || {}),
-            categories: Array.isArray(parsed.jpcards?.categories) && parsed.jpcards.categories.length
-              ? parsed.jpcards.categories
-              : fallback.jpcards.categories,
-            cards: Array.isArray(parsed.jpcards?.cards) ? parsed.jpcards.cards : fallback.jpcards.cards
-          }
+          jpcards: mergeJpCardsState(parsed.jpcards, fallback.jpcards)
         };
       } catch (err) {
         return fallback;
       }
     }
 
-    // Initialize state and expose window.appState immediately
     let appState = loadState();
     window.appState = appState;
 
     function saveState(options = {}) {
-      window.appState = appState;
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
       } catch (err) {
@@ -1517,7 +2195,6 @@
     }
     window.saveState = saveState;
 
-    // Resize and compress uploaded images to keep localStorage & Firestore documents compact
     function compressImageFile(file, maxEdge = 480, quality = 0.7) {
       return new Promise((resolve, reject) => {
         if (!file || !file.type.startsWith('image/')) {
@@ -1578,6 +2255,26 @@
         }
       });
     }
+
+    function renderApp() {
+      const container = document.getElementById('main-content');
+      if (!container) return;
+
+      if (appState.activeTab === 'schedule') {
+        container.innerHTML = renderScheduleTab();
+      } else if (appState.activeTab === 'metro') {
+        container.innerHTML = renderMetroTab();
+      } else if (appState.activeTab === 'shopping') {
+        container.innerHTML = renderShoppingTab();
+      } else if (appState.activeTab === 'settle') {
+        container.innerHTML = renderSettleTab();
+      } else if (appState.activeTab === 'currency') {
+        container.innerHTML = renderCurrencyTab();
+      } else if (appState.activeTab === 'jpcards') {
+        container.innerHTML = renderJpCardsTab();
+      }
+    }
+    window.renderApp = renderApp;
 
     // =========================================================================
     // 1. 行程分頁
@@ -2732,7 +3429,7 @@
                 <span class="text-[10px] font-mono text-[#7A5E4A] font-bold">1 JPY =</span>
                 <input type="number" step="0.0001" min="0.0001" value="${escapeHtml(cur.rateJpyToHkd)}"
                   oninput="appState.currency.rateJpyToHkd = this.value; saveState({ scope: 'trip' }); renderApp();"
-                  class="w-12 bg-transparent font-mono font-bold text-[11px] text-[#3A2B22] text-right focus:outline-none" />
+                  class="w-14 bg-transparent font-mono font-bold text-xs text-[#3A2B22] text-right focus:outline-none" />
                 <span class="text-[10px] font-mono font-bold text-[#7A5234]">HKD</span>
               </div>
             </div>
@@ -2742,7 +3439,7 @@
               <input type="number" inputmode="decimal" value="${escapeHtml(cur.jpyInput)}"
                 oninput="appState.currency.jpyInput = this.value; saveState({ scope: 'trip' }); renderApp();"
                 placeholder="輸入日圓金額"
-                class="w-full px-3 py-2 rounded-xl bg-[#FCFBF9] border border-[#D8C2AA] font-mono text-sm font-bold text-[#3A2B22]" />
+                class="w-full px-3 py-2 rounded-xl bg-[#FCFBF9] border border-[#D8C2AA] font-mono font-bold text-[#3A2B22]" />
               <div class="flex items-center justify-between pt-1">
                 <span class="text-[#7A5E4A]">約合港幣</span>
                 <span class="font-mono text-base font-extrabold text-[#7A5234]">HK$ ${computedHkd}</span>
@@ -2754,7 +3451,7 @@
               <input type="number" inputmode="decimal" value="${escapeHtml(cur.hkdInput)}"
                 oninput="appState.currency.hkdInput = this.value; saveState({ scope: 'trip' }); renderApp();"
                 placeholder="輸入港幣金額（選填）"
-                class="w-full px-3 py-2 rounded-xl bg-[#F7F1EA] border border-[#D8C2AA] font-mono text-sm font-bold text-[#3A2B22]" />
+                class="w-full px-3 py-2 rounded-xl bg-[#F7F1EA] border border-[#D8C2AA] font-mono font-bold text-[#3A2B22]" />
               <div class="flex items-center justify-between pt-1">
                 <span class="text-[#7A5E4A]">約合日圓</span>
                 <span class="font-mono text-base font-extrabold text-[#6F4E37]">¥ ${Number(computedJpy).toLocaleString()}</span>
@@ -2766,8 +3463,172 @@
     }
 
     // =========================================================================
-    // 6. 日文卡分頁
+    // 6. 日文卡分頁（含互動數字與量詞產生器 + 「〇〇」填空句型產生器）
     // =========================================================================
+    function buildJapaneseNumberReadout(rawNum) {
+      const n = Math.floor(Number(rawNum));
+      if (!Number.isFinite(n) || n < 0) {
+        return { jp: '—', romaji: '請輸入 0 以上的數字', isZero: false };
+      }
+      if (n === 0) {
+        return { jp: 'ゼロ／れい', romaji: 'zero / rei', isZero: true };
+      }
+      if (n > 99999) {
+        return { jp: `${n.toLocaleString()}`, romaji: '建議輸入 0–99,999 內的數字', isZero: false };
+      }
+
+      const digits = ['れい', 'いち', 'に', 'さん', 'よん', 'ご', 'ろく', 'なな', 'はち', 'きゅう'];
+      const romajiDigits = ['', 'ichi', 'ni', 'san', 'yon', 'go', 'roku', 'nana', 'hachi', 'kyū'];
+
+      let rem = n;
+      const jpParts = [];
+      const roParts = [];
+
+      const man = Math.floor(rem / 10000);
+      rem %= 10000;
+      if (man > 0) {
+        jpParts.push(man === 1 ? 'いちまん' : `${digits[man]}まん`);
+        roParts.push(man === 1 ? 'ichiman' : `${romajiDigits[man]}man`);
+      }
+
+      const sen = Math.floor(rem / 1000);
+      rem %= 1000;
+      if (sen > 0) {
+        if (sen === 1) {
+          jpParts.push('せん');
+          roParts.push('sen');
+        } else if (sen === 3) {
+          jpParts.push('さんぜん');
+          roParts.push('sanzen');
+        } else if (sen === 8) {
+          jpParts.push('はっせん');
+          roParts.push('hassen');
+        } else {
+          jpParts.push(`${digits[sen]}せん`);
+          roParts.push(`${romajiDigits[sen]}sen`);
+        }
+      }
+
+      const hyaku = Math.floor(rem / 100);
+      rem %= 100;
+      if (hyaku > 0) {
+        if (hyaku === 1) {
+          jpParts.push('ひゃく');
+          roParts.push('hyaku');
+        } else if (hyaku === 3) {
+          jpParts.push('さんびゃく');
+          roParts.push('sanbyaku');
+        } else if (hyaku === 6) {
+          jpParts.push('ろっぴゃく');
+          roParts.push('roppyaku');
+        } else if (hyaku === 8) {
+          jpParts.push('はっぴゃく');
+          roParts.push('happyaku');
+        } else {
+          jpParts.push(`${digits[hyaku]}ひゃく`);
+          roParts.push(`${romajiDigits[hyaku]}hyaku`);
+        }
+      }
+
+      const ju = Math.floor(rem / 10);
+      rem %= 10;
+      if (ju > 0) {
+        jpParts.push(ju === 1 ? 'じゅう' : `${digits[ju]}じゅう`);
+        roParts.push(ju === 1 ? 'jū' : `${romajiDigits[ju]}jū`);
+      }
+
+      if (rem > 0) {
+        jpParts.push(digits[rem]);
+        roParts.push(romajiDigits[rem]);
+      }
+
+      return {
+        jp: jpParts.join(' '),
+        romaji: roParts.join(' '),
+        isZero: false
+      };
+    }
+
+    function buildCounterPhrase(rawNum, counterKey) {
+      const n = Math.floor(Number(rawNum));
+      const opt = JP_COUNTER_OPTIONS.find(o => o.key === counterKey) || JP_COUNTER_OPTIONS[0];
+      if (!Number.isFinite(n) || n <= 0) {
+        return {
+          phraseJp: `（請輸入 1 以上的數字）＋ ${opt.suffixJp} ください`,
+          phraseRomaji: `... ${opt.suffixRomaji} kudasai`,
+          hint: opt.hint
+        };
+      }
+
+      const tsuMap = {
+        1: { jp: 'ひとつ', ro: 'hitotsu' },
+        2: { jp: 'ふたつ', ro: 'futatsu' },
+        3: { jp: 'みっつ', ro: 'mittsu' },
+        4: { jp: 'よっつ', ro: 'yottsu' },
+        5: { jp: 'いつつ', ro: 'itsutsu' },
+        6: { jp: 'むっつ', ro: 'muttsu' },
+        7: { jp: 'ななつ', ro: 'nanatsu' },
+        8: { jp: 'やっつ', ro: 'yattsu' },
+        9: { jp: 'ここのつ', ro: 'kokonotsu' },
+        10: { jp: 'とお', ro: 'tō' }
+      };
+
+      const numInfo = buildJapaneseNumberReadout(n);
+
+      if (opt.key === 'tsu' && tsuMap[n]) {
+        return {
+          phraseJp: `${tsuMap[n].jp} ください`,
+          phraseRomaji: `${tsuMap[n].ro} kudasai`,
+          hint: opt.hint
+        };
+      }
+
+      if (opt.key === 'nin') {
+        if (n === 1) return { phraseJp: '1人（ひとり）です', phraseRomaji: 'Hitori desu', hint: opt.hint };
+        if (n === 2) return { phraseJp: '2人（ふたり）です', phraseRomaji: 'Futari desu', hint: opt.hint };
+        const nJp = n === 4 ? 'よにん' : `${numInfo.jp.replace(/\s+/g, '')}にん`;
+        const nRo = n === 4 ? 'yonin' : `${numInfo.romaji.replace(/\s+/g, '')}nin`;
+        return {
+          phraseJp: `${n}人（${nJp}）です`,
+          phraseRomaji: `${nRo} desu`,
+          hint: opt.hint
+        };
+      }
+
+      if (opt.key === 'ko') {
+        let kJp = `${numInfo.jp.replace(/\s+/g, '')}こ`;
+        let kRo = `${numInfo.romaji.replace(/\s+/g, '')}ko`;
+        if (n % 10 === 1) { kJp = `${numInfo.jp.replace(/\s+/g, '')}っこ`; kRo = `${numInfo.romaji.replace(/\s+/g, '')}kko`; }
+        if (n % 10 === 6) { kJp = `${numInfo.jp.replace(/\s+/g, '')}っこ`; kRo = `${numInfo.romaji.replace(/\s+/g, '')}kko`; }
+        if (n % 10 === 8) { kJp = `${numInfo.jp.replace(/\s+/g, '')}っこ`; kRo = `${numInfo.romaji.replace(/\s+/g, '')}kko`; }
+        if (n % 10 === 0) { kJp = `${numInfo.jp.replace(/\s+/g, '')}っこ`; kRo = `${numInfo.romaji.replace(/\s+/g, '')}kko`; }
+        return {
+          phraseJp: `${n}個（${kJp}）ください`,
+          phraseRomaji: `${kRo} kudasai`,
+          hint: opt.hint
+        };
+      }
+
+      if (opt.key === 'en') {
+        return {
+          phraseJp: `${n.toLocaleString()}円（${numInfo.jp}えん）`,
+          phraseRomaji: `${numInfo.romaji.replace(/\s+/g, '')} en`,
+          hint: opt.hint
+        };
+      }
+
+      return {
+        phraseJp: `${n}${opt.suffixJp}（${numInfo.jp.replace(/\s+/g, '')}${opt.suffixJp}）ください`,
+        phraseRomaji: `${numInfo.romaji.replace(/\s+/g, '')} ${opt.suffixRomaji} kudasai`,
+        hint: opt.hint
+      };
+    }
+
+    function getActiveBlankTemplate() {
+      const jp = appState.jpcards;
+      return JP_BLANK_TEMPLATES.find(t => t.id === jp.builderTemplateId) || JP_BLANK_TEMPLATES[0];
+    }
+
     function renderJpCardsTab() {
       const jp = appState.jpcards;
       const categories = ['全部', ...jp.categories];
@@ -2779,12 +3640,152 @@
 
       const currentNewCat = jp.categories.includes(jp.newCategory)
         ? jp.newCategory
-        : (jp.categories[0] || '購物免稅');
+        : (jp.categories[0] || '數字數量');
+
+      const numReadout = buildJapaneseNumberReadout(jp.builderNumber);
+      const counterPhrase = buildCounterPhrase(jp.builderNumber, jp.builderCounter);
+      const activeTpl = getActiveBlankTemplate();
+      const slotText = (jp.builderSlotValue || '').trim() || '〇〇';
+      const filledJpSentence = activeTpl.template.replaceAll('〇〇', slotText);
+      const filledRomajiSentence = activeTpl.romajiTemplate.replace('{slot}', slotText);
+
+      const interactiveBuilderHtml = jp.builderOpen ? `
+        <section class="rounded-3xl bg-[#FCFBF9] border border-[#D8C2AA] p-4 shadow-2xs space-y-4 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-mono font-bold uppercase text-[#8A6246]">INTERACTIVE LAB</span>
+              <h3 class="font-serif text-sm font-bold text-[#3A2B22]">互動數字與「〇〇」填空產生器</h3>
+            </div>
+            <button type="button" onclick="appState.jpcards.builderOpen = false; saveState({ scope: 'trip' }); renderApp();"
+              class="text-[11px] text-[#8A6D57] hover:text-[#3A2B22] font-bold">
+              收合 ✕
+            </button>
+          </div>
+
+          <!-- 區塊 A：互動數字與量詞 -->
+          <div class="rounded-2xl bg-[#F7F1EA] border border-[#E2D2C0] p-3 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-[#5C4033]">① 數字與量詞換算（0–99,999）</span>
+              <div class="flex items-center gap-1">
+                ${['1', '2', '3', '5', '10', '1000'].map(preset => `
+                  <button type="button" onclick="appState.jpcards.builderNumber = '${preset}'; saveState({ scope: 'trip' }); renderApp();"
+                    class="px-2 py-0.5 rounded-lg text-[10px] font-mono font-bold border transition ${
+                      String(jp.builderNumber) === preset
+                        ? 'bg-[#5C4033] text-white border-[#462F24]'
+                        : 'bg-[#FCFBF9] text-[#6E5543] border-[#D8C2AA]'
+                    }">
+                    ${preset === '1000' ? '1,000' : preset}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[11px] font-bold text-[#6E5543] mb-1">輸入數字</label>
+                <input type="number" min="0" max="99999" inputmode="numeric"
+                  value="${escapeHtml(jp.builderNumber)}"
+                  oninput="appState.jpcards.builderNumber = this.value; saveState({ scope: 'trip' }); renderApp();"
+                  placeholder="例：2、3、1500"
+                  class="w-full px-3 py-2 rounded-xl bg-[#FCFBF9] border border-[#D8C2AA] font-mono font-bold text-[#3A2B22]" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-[#6E5543] mb-1">選擇單位／量詞</label>
+                <select onchange="appState.jpcards.builderCounter = this.value; saveState({ scope: 'trip' }); renderApp();"
+                  class="w-full px-3 py-2 rounded-xl bg-[#FCFBF9] border border-[#D8C2AA] text-[#3A2B22] font-bold">
+                  ${JP_COUNTER_OPTIONS.map(opt => `
+                    <option value="${opt.key}" ${opt.key === jp.builderCounter ? 'selected' : ''}>${escapeHtml(opt.label)}</option>
+                  `).join('')}
+                </select>
+              </div>
+            </div>
+
+            <div class="rounded-xl bg-[#FCFBF9] border border-dashed border-[#C8AE94] p-3 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] text-[#7C5F49] font-bold">純數字讀音：</span>
+                <span class="font-serif text-sm font-bold text-[#2E2118]">${escapeHtml(numReadout.jp)}</span>
+              </div>
+              <div class="text-[11px] font-mono text-[#7C5F49] text-right">${escapeHtml(numReadout.romaji)}</div>
+              <div class="pt-1.5 border-t border-dashed border-[#E2D2C0]">
+                <div class="text-[11px] text-[#8A6246] font-bold mb-0.5">實用句子：</div>
+                <div class="font-serif text-base font-bold text-[#2E2118]">${escapeHtml(counterPhrase.phraseJp)}</div>
+                <div class="text-[11px] font-mono text-[#7C5F49] mt-0.5">${escapeHtml(counterPhrase.phraseRomaji)}</div>
+              </div>
+              <p class="text-[11px] text-[#7C5F49] pt-1">${escapeHtml(counterPhrase.hint)}</p>
+            </div>
+
+            <div class="flex items-center justify-end gap-2">
+              <button type="button" onclick="saveBuilderNumberCard()"
+                class="px-3 py-1.5 rounded-xl bg-[#F3E7DA] hover:bg-[#E7D5C3] text-[#5C4033] font-bold transition">
+                存成日文卡
+              </button>
+              <button type="button" onclick="showCustomStaffCard('${escapeHtml(counterPhrase.phraseJp)}', '${escapeHtml(counterPhrase.phraseRomaji)}', '數字數量 · ${escapeHtml(String(jp.builderNumber))}', '${escapeHtml(counterPhrase.hint)}')"
+                class="px-3 py-1.5 rounded-xl bg-[#5C4033] hover:bg-[#462F24] text-white font-bold transition">
+                放大給店員看
+              </button>
+            </div>
+          </div>
+
+          <!-- 區塊 B：互動「〇〇」填空句型 -->
+          <div class="rounded-2xl bg-[#F7F1EA] border border-[#E2D2C0] p-3 space-y-2.5">
+            <div class="font-bold text-[#5C4033]">② 「〇〇」填空句型產生器</div>
+
+            <div>
+              <label class="block text-[11px] font-bold text-[#6E5543] mb-1">選擇句型模板</label>
+              <select onchange="handleBlankTemplateChange(this.value)"
+                class="w-full px-3 py-2 rounded-xl bg-[#FCFBF9] border border-[#D8C2AA] text-[#3A2B22] font-bold">
+                ${JP_BLANK_TEMPLATES.map(tpl => `
+                  <option value="${tpl.id}" ${tpl.id === activeTpl.id ? 'selected' : ''}>${escapeHtml(tpl.title)}（${escapeHtml(tpl.category)}）</option>
+                `).join('')}
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-bold text-[#6E5543] mb-1">填入「〇〇」內容</label>
+              <input type="text" value="${escapeHtml(jp.builderSlotValue)}"
+                oninput="appState.jpcards.builderSlotValue = this.value; saveState({ scope: 'trip' }); renderApp();"
+                placeholder="${escapeHtml(activeTpl.placeholder)}"
+                class="w-full px-3 py-2 rounded-xl bg-[#FCFBF9] border border-[#D8C2AA] text-[#3A2B22]" />
+              <div class="flex gap-1.5 overflow-x-auto no-scrollbar pt-1.5">
+                ${activeTpl.presets.map(p => `
+                  <button type="button" onclick="appState.jpcards.builderSlotValue = '${escapeHtml(p)}'; saveState({ scope: 'trip' }); renderApp();"
+                    class="px-2.5 py-0.5 rounded-full bg-[#FCFBF9] hover:bg-[#EFE3D5] border border-[#D8C2AA] text-[#5C4033] text-[11px] font-bold shrink-0 transition">
+                    ${escapeHtml(p)}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+
+            <div class="rounded-xl bg-[#FCFBF9] border border-dashed border-[#C8AE94] p-3 space-y-1">
+              <div class="font-serif text-base font-bold text-[#2E2118] leading-relaxed">${escapeHtml(filledJpSentence)}</div>
+              <div class="text-[11px] font-mono text-[#7C5F49]">${escapeHtml(filledRomajiSentence)}</div>
+              <p class="text-[11px] text-[#7C5F49] pt-1">${escapeHtml(activeTpl.note)}</p>
+            </div>
+
+            <div class="flex items-center justify-end gap-2">
+              <button type="button" onclick="saveBuilderBlankCard()"
+                class="px-3 py-1.5 rounded-xl bg-[#F3E7DA] hover:bg-[#E7D5C3] text-[#5C4033] font-bold transition">
+                存成日文卡
+              </button>
+              <button type="button" onclick="showCustomStaffCard('${escapeHtml(filledJpSentence)}', '${escapeHtml(filledRomajiSentence)}', '${escapeHtml(activeTpl.title.replace('〇〇', slotText))}', '${escapeHtml(activeTpl.note)}')"
+                class="px-3 py-1.5 rounded-xl bg-[#5C4033] hover:bg-[#462F24] text-white font-bold transition">
+                放大給店員看
+              </button>
+            </div>
+          </div>
+        </section>
+      ` : `
+        <button type="button" onclick="appState.jpcards.builderOpen = true; saveState({ scope: 'trip' }); renderApp();"
+          class="w-full py-2.5 px-4 rounded-2xl bg-[#FCFBF9] hover:bg-[#FFFDFB] border border-[#D8C2AA] text-[#5C4033] text-xs font-bold shadow-2xs transition flex items-center justify-center gap-1.5">
+          <span>🔢</span>
+          <span>開啟互動數字與「〇〇」填空產生器</span>
+        </button>
+      `;
 
       const addJpSectionHtml = jp.addExpanded ? `
         <section class="rounded-3xl bg-[#FCFBF9] border-2 border-dashed border-[#CBB299] p-4 shadow-2xs space-y-2 text-xs">
           <div class="flex items-center justify-between">
-            <span class="font-bold text-[#5C4033]">新增日文卡</span>
+            <span class="font-bold text-[#5C4033]">新增自訂日文卡</span>
             <button type="button" onclick="appState.jpcards.addExpanded = false; saveState({ scope: 'trip' }); renderApp();"
               class="text-[11px] text-[#8A6D57] hover:text-[#3A2B22] font-bold">
               收合 ✕
@@ -2858,6 +3859,8 @@
           </div>
         </section>
 
+        ${interactiveBuilderHtml}
+
         ${addJpSectionHtml}
 
         <section class="space-y-3">
@@ -2876,7 +3879,7 @@
               <div class="text-xs font-bold text-[#4A3222]">${escapeHtml(card.zhLabel || '')}</div>
 
               <div class="rounded-xl bg-[#F7F1EA] border border-dashed border-[#C8AE94] p-3">
-                <div class="font-serif text-base font-bold text-[#2E2118] leading-relaxed">
+                <div class="font-serif text-base font-bold text-[#2E2118] leading-relaxed whitespace-pre-line">
                   ${escapeHtml(card.jpText || '')}
                 </div>
                 ${card.reading ? `
@@ -2899,6 +3902,62 @@
       `;
     }
 
+    function handleBlankTemplateChange(tplId) {
+      appState.jpcards.builderTemplateId = tplId;
+      const tpl = JP_BLANK_TEMPLATES.find(t => t.id === tplId);
+      if (tpl && Array.isArray(tpl.presets) && tpl.presets.length) {
+        appState.jpcards.builderSlotValue = tpl.presets[0];
+      }
+      saveState({ scope: 'trip' });
+      renderApp();
+    }
+
+    function saveBuilderNumberCard() {
+      const jp = appState.jpcards;
+      const counterPhrase = buildCounterPhrase(jp.builderNumber, jp.builderCounter);
+      const opt = JP_COUNTER_OPTIONS.find(o => o.key === jp.builderCounter) || JP_COUNTER_OPTIONS[0];
+      jp.cards.unshift({
+        id: `jp-num-${Date.now()}`,
+        category: '數字數量',
+        zhLabel: `數量／數字：${jp.builderNumber}（${opt.label}）`,
+        jpText: counterPhrase.phraseJp,
+        reading: counterPhrase.phraseRomaji,
+        note: counterPhrase.hint
+      });
+      saveState({ scope: 'trip' });
+      renderApp();
+      showToast('已將數字日文卡加入清單');
+    }
+
+    function saveBuilderBlankCard() {
+      const jp = appState.jpcards;
+      const tpl = getActiveBlankTemplate();
+      const slotText = (jp.builderSlotValue || '').trim() || '〇〇';
+      const filledJp = tpl.template.replaceAll('〇〇', slotText);
+      const filledRo = tpl.romajiTemplate.replace('{slot}', slotText);
+      const targetCat = jp.categories.includes(tpl.category) ? tpl.category : (jp.categories[0] || '購物免稅');
+
+      jp.cards.unshift({
+        id: `jp-tpl-${Date.now()}`,
+        category: targetCat,
+        zhLabel: tpl.title.replace('〇〇', slotText),
+        jpText: filledJp,
+        reading: filledRo,
+        note: tpl.note
+      });
+      saveState({ scope: 'trip' });
+      renderApp();
+      showToast('已將填空日文卡加入清單');
+    }
+
+    function showCustomStaffCard(jpText, reading, zhLabel, note) {
+      document.getElementById('jp-show-zh').textContent = zhLabel || '';
+      document.getElementById('jp-show-jp').textContent = jpText || '';
+      document.getElementById('jp-show-reading').textContent = reading || '';
+      document.getElementById('jp-show-note').textContent = note || '';
+      document.getElementById('jp-show-modal').classList.remove('hidden');
+    }
+
     function setJpCategory(cat) {
       appState.jpcards.activeCategory = cat;
       saveState({ scope: 'trip' });
@@ -2915,7 +3974,7 @@
       }
       const cat = jp.categories.includes(jp.newCategory)
         ? jp.newCategory
-        : (jp.categories[0] || '購物免稅');
+        : (jp.categories[0] || '數字數量');
 
       jp.cards.unshift({
         id: `jp-${Date.now()}`,
@@ -2970,530 +4029,40 @@
       document.getElementById('jp-show-modal').classList.add('hidden');
     }
 
-    // Keep window.appState synchronized whenever renderApp runs
-    function renderApp() {
-      if (window.appState && window.appState !== appState) {
-        appState = window.appState;
-      } else {
-        window.appState = appState;
-      }
+    // =========================================================================
+    // 初始化
+    // =========================================================================
+    (function () {
+      let appReady = false;
+      const readyCallbacks = [];
 
-      const container = document.getElementById('main-content');
-      if (!container) return;
-
-      if (appState.activeTab === 'schedule') {
-        container.innerHTML = renderScheduleTab();
-      } else if (appState.activeTab === 'metro') {
-        container.innerHTML = renderMetroTab();
-      } else if (appState.activeTab === 'shopping') {
-        container.innerHTML = renderShoppingTab();
-      } else if (appState.activeTab === 'settle') {
-        container.innerHTML = renderSettleTab();
-      } else if (appState.activeTab === 'currency') {
-        container.innerHTML = renderCurrencyTab();
-      } else if (appState.activeTab === 'jpcards') {
-        container.innerHTML = renderJpCardsTab();
-      }
-
-      updateTabsUI();
-    }
-    window.renderApp = renderApp;
-
-    function bootMainApp() {
-      window.appState = appState;
-      updateTabsUI();
-      renderApp();
-    }
-
-    if (document.readyState === 'loading') {
-      window.addEventListener('DOMContentLoaded', bootMainApp, { once: true });
-    } else {
-      bootMainApp();
-    }
-  </script>
-
-  <!-- 雲端同步模組（等待 window.appState、window.renderApp、window.saveState 就緒後再訂閱） -->
-  <script type="module">
-    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
-    import {
-      getAuth,
-      signInAnonymously,
-      signInWithCustomToken
-    } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
-    import {
-      getFirestore,
-      doc,
-      setDoc,
-      onSnapshot
-    } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
-
-    const ROOM_STORAGE_KEY = 'osaka_hitogoi_50_sync_room_v1';
-    const FB_CONFIG_STORAGE_KEY = 'osaka_hitogoi_50_fb_config_v1';
-    const DEFAULT_ROOM_ID = 'osaka-1319-shared-room';
-
-    let cloudDb = null;
-    let cloudUser = null;
-    let cloudAppId = 'osaka-hitogoi-50';
-    let currentRoomId = DEFAULT_ROOM_ID;
-    let unsubscribeTripDoc = null;
-    let unsubscribeShoppingDoc = null;
-    let isApplyingCloudUpdate = false;
-    let pushTripTimer = null;
-    let pushShoppingTimer = null;
-    let cloudInitStarted = false;
-
-    function getUrlRoomParam() {
-      try {
-        const params = new URLSearchParams(window.location.search);
-        const r = (params.get('room') || '').trim();
-        return r ? r.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40) : '';
-      } catch (e) {
-        return '';
-      }
-    }
-
-    function resolveInitialRoomId() {
-      const fromUrl = getUrlRoomParam();
-      if (fromUrl) {
-        try {
-          localStorage.setItem(ROOM_STORAGE_KEY, fromUrl);
-        } catch (e) {}
-        return fromUrl;
-      }
-      try {
-        const saved = localStorage.getItem(ROOM_STORAGE_KEY);
-        if (saved && saved.trim()) return saved.trim();
-      } catch (e) {}
-      return DEFAULT_ROOM_ID;
-    }
-
-    function resolveFirebaseConfig() {
-      try {
-        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-          return typeof __firebase_config === 'string'
-            ? JSON.parse(__firebase_config)
-            : __firebase_config;
-        }
-      } catch (e) {}
-
-      try {
-        const saved = localStorage.getItem(FB_CONFIG_STORAGE_KEY);
-        if (saved) {
-          return JSON.parse(saved);
-        }
-      } catch (e) {}
-
-      return null;
-    }
-
-    function resolveAppId() {
-      try {
-        if (typeof __app_id !== 'undefined' && __app_id) {
-          return String(__app_id);
-        }
-      } catch (e) {}
-      return 'osaka-hitogoi-50';
-    }
-
-    function updateSyncBadgeUI(text, mode = 'idle') {
-      const badge = document.getElementById('cloud-sync-status-badge');
-      const headerPill = document.getElementById('header-sync-pill');
-      if (badge) {
-        badge.textContent = text;
-        badge.className = mode === 'live'
-          ? 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#E6F2E9] text-[#2F6B43]'
-          : mode === 'warn'
-            ? 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#FBECE8] text-[#9E4730]'
-            : 'px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#EFE3D5] text-[#6F4E37]';
-      }
-      if (headerPill) {
-        headerPill.textContent = mode === 'live' ? `☁️ 已同步 · ${currentRoomId}` : '☁️ 同步設定';
-      }
-    }
-
-    function getShareRoomUrl() {
-      try {
-        const url = new URL(window.location.href);
-        url.searchParams.set('room', currentRoomId);
-        return url.toString();
-      } catch (e) {
-        return `${window.location.pathname}?room=${encodeURIComponent(currentRoomId)}`;
-      }
-    }
-
-    function getFallbackShopState() {
-      return {
-        activeList: 'shared',
-        activeCategory: '全部',
-        categories: ['藥妝', '零食', '扭蛋周邊', '手信', '其他'],
-        items: []
-      };
-    }
-
-    function extractTripSnapshot(state) {
-      const s = state || {};
-      return {
-        tripTitle: s.tripTitle || '人嚟，打五十大阪',
-        coverPhoto: s.coverPhoto || 'DEFAULT_TSUTENKAKU_SVG',
-        metroMap: s.metroMap || { image: 'DEFAULT_METRO_SVG', note: '' },
-        days: s.days || [],
-        settle: s.settle || { settleUrl: 'https://join.settleup.app/ndJWNB5tz1dpX4RfZkgo' },
-        currency: s.currency || { jpyInput: '5000', hkdInput: '', rateJpyToHkd: '0.052' },
-        jpcards: s.jpcards || {
-          activeCategory: '全部',
-          categories: ['購物免稅', '餐廳點餐', '交通問路'],
-          cards: []
-        },
-        updatedAt: Date.now()
-      };
-    }
-
-    function extractShoppingSnapshot(state) {
-      const shop = (state && state.shopping) ? state.shopping : getFallbackShopState();
-      return {
-        activeList: shop.activeList || 'shared',
-        activeCategory: shop.activeCategory || '全部',
-        categories: Array.isArray(shop.categories) && shop.categories.length
-          ? shop.categories
-          : ['藥妝', '零食', '扭蛋周邊', '手信', '其他'],
-        items: Array.isArray(shop.items) ? shop.items : [],
-        updatedAt: Date.now()
-      };
-    }
-
-    function getTripDocRef() {
-      return doc(cloudDb, 'artifacts', cloudAppId, 'public', 'data', `trip_${currentRoomId}`);
-    }
-
-    function getShoppingDocRef() {
-      return doc(cloudDb, 'artifacts', cloudAppId, 'public', 'data', `shopping_${currentRoomId}`);
-    }
-
-    async function writeTripToCloud() {
-      if (!cloudDb || !cloudUser || isApplyingCloudUpdate || !window.appState) return;
-      try {
-        await setDoc(getTripDocRef(), extractTripSnapshot(window.appState), { merge: true });
-        updateSyncBadgeUI(`已同步 · ${currentRoomId}`, 'live');
-      } catch (err) {
-        updateSyncBadgeUI('同步失敗，請檢查權限', 'warn');
-      }
-    }
-
-    async function writeShoppingToCloud() {
-      if (!cloudDb || !cloudUser || isApplyingCloudUpdate || !window.appState) return;
-      try {
-        await setDoc(getShoppingDocRef(), extractShoppingSnapshot(window.appState), { merge: true });
-        updateSyncBadgeUI(`購物已同步 · ${currentRoomId}`, 'live');
-      } catch (err) {
-        updateSyncBadgeUI('購物同步失敗', 'warn');
-      }
-    }
-
-    window.scheduleCloudPush = function (scope = 'all') {
-      if (!cloudDb || !cloudUser || isApplyingCloudUpdate) return;
-      if (scope === 'trip' || scope === 'all') {
-        clearTimeout(pushTripTimer);
-        pushTripTimer = setTimeout(writeTripToCloud, 350);
-      }
-      if (scope === 'shopping' || scope === 'all') {
-        clearTimeout(pushShoppingTimer);
-        pushShoppingTimer = setTimeout(writeShoppingToCloud, 250);
-      }
-    };
-
-    // Exposed immediately on module evaluation
-    window.pushFullStateToCloudNow = async function () {
-      if (!window.appState) {
-        if (typeof showToast === 'function') showToast('應用程式尚未準備好，請稍候');
-        return;
-      }
-      if (!cloudDb || !cloudUser) {
-        if (typeof showToast === 'function') {
-          showToast('尚未設定雲端資料庫，請先於「☁️ 同步設定」貼上 Firebase JSON');
-        }
-        return;
-      }
-      await Promise.all([writeTripToCloud(), writeShoppingToCloud()]);
-      if (typeof showToast === 'function') showToast('已將目前內容同步至雲端');
-    };
-
-    // Wait until window.appState, window.renderApp, and window.saveState are available
-    function whenAppReady(callback) {
-      if (
-        typeof window.appState === 'object' &&
-        window.appState !== null &&
-        typeof window.renderApp === 'function' &&
-        typeof window.saveState === 'function'
-      ) {
-        callback();
-        return;
-      }
-
-      const checkReady = () => {
-        if (
-          typeof window.appState === 'object' &&
-          window.appState !== null &&
-          typeof window.renderApp === 'function' &&
-          typeof window.saveState === 'function'
-        ) {
-          window.removeEventListener('DOMContentLoaded', checkReady);
-          clearInterval(pollId);
-          callback();
-        }
-      };
-
-      window.addEventListener('DOMContentLoaded', checkReady, { once: true });
-      const pollId = setInterval(checkReady, 30);
-      setTimeout(() => clearInterval(pollId), 10000);
-    }
-
-    function subscribeRoomListeners() {
-      if (!window.appState || typeof window.renderApp !== 'function') return;
-
-      if (unsubscribeTripDoc) {
-        unsubscribeTripDoc();
-        unsubscribeTripDoc = null;
-      }
-      if (unsubscribeShoppingDoc) {
-        unsubscribeShoppingDoc();
-        unsubscribeShoppingDoc = null;
-      }
-      if (!cloudDb || !cloudUser) return;
-
-      const tripRef = getTripDocRef();
-      const shopRef = getShoppingDocRef();
-
-      unsubscribeTripDoc = onSnapshot(
-        tripRef,
-        async (snap) => {
+      function bootApp() {
+        updateTabsUI();
+        renderApp();
+        appReady = true;
+        while (readyCallbacks.length) {
+          const cb = readyCallbacks.shift();
           try {
-            if (!snap.exists()) {
-              await setDoc(tripRef, extractTripSnapshot(window.appState), { merge: true });
-              return;
-            }
-            const data = snap.data();
-            if (!data || !window.appState) return;
-            isApplyingCloudUpdate = true;
-            if (Array.isArray(data.days) && data.days.length) {
-              window.appState.days = data.days;
-            }
-            if (data.coverPhoto) {
-              window.appState.coverPhoto = data.coverPhoto;
-            }
-            if (data.metroMap) {
-              window.appState.metroMap = {
-                ...window.appState.metroMap,
-                ...data.metroMap
-              };
-            }
-            if (data.settle) {
-              window.appState.settle = {
-                ...window.appState.settle,
-                ...data.settle
-              };
-            }
-            if (data.currency) {
-              window.appState.currency = {
-                ...window.appState.currency,
-                ...data.currency
-              };
-            }
-            if (data.jpcards && Array.isArray(data.jpcards.cards)) {
-              window.appState.jpcards = {
-                ...window.appState.jpcards,
-                categories: data.jpcards.categories || window.appState.jpcards.categories,
-                cards: data.jpcards.cards
-              };
-            }
-            if (typeof window.saveState === 'function') {
-              window.saveState({ skipCloud: true });
-            }
-            if (typeof window.renderApp === 'function') {
-              window.renderApp();
-            }
-            updateSyncBadgeUI(`即時同步中 · ${currentRoomId}`, 'live');
-          } finally {
-            isApplyingCloudUpdate = false;
-          }
-        },
-        () => {
-          updateSyncBadgeUI('雲端讀取受限，請檢查規則', 'warn');
+            cb();
+          } catch (e) {}
         }
-      );
-
-      unsubscribeShoppingDoc = onSnapshot(
-        shopRef,
-        async (snap) => {
-          try {
-            if (!snap.exists()) {
-              await setDoc(shopRef, extractShoppingSnapshot(window.appState), { merge: true });
-              return;
-            }
-            const data = snap.data();
-            if (!data || !window.appState) return;
-            isApplyingCloudUpdate = true;
-            window.appState.shopping = window.appState.shopping || getFallbackShopState();
-            if (Array.isArray(data.categories) && data.categories.length) {
-              window.appState.shopping.categories = data.categories;
-            }
-            if (Array.isArray(data.items)) {
-              window.appState.shopping.items = data.items;
-            }
-            if (data.activeList) {
-              window.appState.shopping.activeList = data.activeList;
-            }
-            if (data.activeCategory) {
-              window.appState.shopping.activeCategory = data.activeCategory;
-            }
-            if (typeof window.saveState === 'function') {
-              window.saveState({ skipCloud: true });
-            }
-            if (typeof window.renderApp === 'function') {
-              window.renderApp();
-            }
-            updateSyncBadgeUI(`購物即時同步中 · ${currentRoomId}`, 'live');
-          } finally {
-            isApplyingCloudUpdate = false;
-          }
-        },
-        () => {
-          updateSyncBadgeUI('購物同步連線異常', 'warn');
-        }
-      );
-    }
-
-    async function initCloudSync() {
-      currentRoomId = resolveInitialRoomId();
-      cloudAppId = resolveAppId();
-      const fbConfig = resolveFirebaseConfig();
-
-      if (!fbConfig || !fbConfig.apiKey || !fbConfig.projectId) {
-        updateSyncBadgeUI('未設定雲端（僅本機）', 'idle');
-        return;
       }
 
-      try {
-        updateSyncBadgeUI('正在連線雲端...', 'idle');
-        const app = initializeApp(fbConfig);
-        const auth = getAuth(app);
-        cloudDb = getFirestore(app);
-
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
+      window.whenAppReady = function (cb) {
+        if (typeof cb !== 'function') return;
+        if (appReady) {
+          cb();
         } else {
-          await signInAnonymously(auth);
+          readyCallbacks.push(cb);
         }
+      };
 
-        cloudUser = auth.currentUser;
-        if (!cloudUser) {
-          updateSyncBadgeUI('登入失敗', 'warn');
-          return;
-        }
-
-        subscribeRoomListeners();
-        updateSyncBadgeUI(`已連線 · ${currentRoomId}`, 'live');
-      } catch (err) {
-        updateSyncBadgeUI('雲端連線失敗', 'warn');
+      if (document.readyState === 'loading') {
+        window.addEventListener('DOMContentLoaded', bootApp, { once: true });
+      } else {
+        bootApp();
       }
-    }
-
-    window.openCloudSyncModal = function () {
-      const roomInput = document.getElementById('cloud-room-id-input');
-      const linkPreview = document.getElementById('cloud-share-link-preview');
-      const cfgInput = document.getElementById('cloud-firebase-config-input');
-
-      if (roomInput) roomInput.value = currentRoomId;
-      if (linkPreview) linkPreview.textContent = getShareRoomUrl();
-      if (cfgInput) {
-        try {
-          cfgInput.value = localStorage.getItem(FB_CONFIG_STORAGE_KEY) || '';
-        } catch (e) {}
-      }
-      document.getElementById('cloud-sync-modal').classList.remove('hidden');
-    };
-
-    window.closeCloudSyncModal = function () {
-      document.getElementById('cloud-sync-modal').classList.add('hidden');
-    };
-
-    window.applyCloudRoomId = async function () {
-      const input = document.getElementById('cloud-room-id-input');
-      const raw = (input?.value || '').trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40);
-      if (!raw) {
-        if (typeof showToast === 'function') showToast('請輸入有效的房號（英數字或 - _）');
-        return;
-      }
-      currentRoomId = raw;
-      try {
-        localStorage.setItem(ROOM_STORAGE_KEY, currentRoomId);
-        const url = new URL(window.location.href);
-        url.searchParams.set('room', currentRoomId);
-        window.history.replaceState({}, '', url.toString());
-      } catch (e) {}
-
-      const linkPreview = document.getElementById('cloud-share-link-preview');
-      if (linkPreview) linkPreview.textContent = getShareRoomUrl();
-
-      if (cloudDb && cloudUser) {
-        subscribeRoomListeners();
-        await Promise.all([writeTripToCloud(), writeShoppingToCloud()]);
-      }
-      if (typeof window.renderApp === 'function') {
-        window.renderApp();
-      }
-      if (typeof showToast === 'function') showToast(`已切換至同步房號：${currentRoomId}`);
-    };
-
-    window.copyCloudShareLink = function () {
-      const shareUrl = getShareRoomUrl();
-      const helper = document.createElement('textarea');
-      helper.value = shareUrl;
-      helper.setAttribute('readonly', '');
-      helper.style.position = 'fixed';
-      helper.style.opacity = '0';
-      document.body.appendChild(helper);
-      helper.select();
-      try {
-        document.execCommand('copy');
-        if (typeof showToast === 'function') showToast('已複製朋友同步連結');
-      } catch (err) {
-        if (typeof showToast === 'function') showToast('複製失敗，請手動複製');
-      } finally {
-        document.body.removeChild(helper);
-      }
-    };
-
-    window.saveFirebaseConfigFromModal = async function () {
-      const raw = (document.getElementById('cloud-firebase-config-input')?.value || '').trim();
-      if (!raw) {
-        if (typeof showToast === 'function') showToast('請先貼上 Firebase Config JSON');
-        return;
-      }
-      try {
-        const parsed = JSON.parse(raw);
-        if (!parsed.apiKey || !parsed.projectId) {
-          if (typeof showToast === 'function') showToast('JSON 需包含 apiKey 與 projectId');
-          return;
-        }
-        localStorage.setItem(FB_CONFIG_STORAGE_KEY, JSON.stringify(parsed));
-        await initCloudSync();
-        if (cloudDb && cloudUser) {
-          await Promise.all([writeTripToCloud(), writeShoppingToCloud()]);
-          if (typeof window.renderApp === 'function') {
-            window.renderApp();
-          }
-          if (typeof showToast === 'function') showToast('雲端設定已儲存並開始同步');
-        }
-      } catch (err) {
-        if (typeof showToast === 'function') showToast('JSON 格式不正確，請重新檢查');
-      }
-    };
-
-    whenAppReady(() => {
-      if (cloudInitStarted) return;
-      cloudInitStarted = true;
-      initCloudSync();
-    });
+    })();
   </script>
 </body>
 </html>
