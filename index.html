@@ -1639,7 +1639,7 @@
     function resetCoverPhotoToDefault() {
       appState.coverPhoto = DEFAULT_COVER_PHOTO;
       saveState({ scope: 'trip' });
-      syncCoverModalPreview(DEFAULT_TSUTENKAKU_SVG);
+      syncCoverModalPreview(DEFAULT_COVER_PHOTO);
       const urlInput = document.getElementById('cover-photo-url-input');
       if (urlInput) urlInput.value = '';
       renderApp();
@@ -1653,7 +1653,7 @@
     }
 
     function renderPolaroidMedia(coverSrc) {
-      if (!coverSrc || coverSrc === DEFAULT_TSUTENKAKU_SVG) {
+      if (!coverSrc || coverSrc === DEFAULT_COVER_PHOTO) {
         return getDefaultTsutenkakuSvg('w-full h-full rounded-[4px]');
       }
       return `<img src="${escapeHtml(coverSrc)}" alt="人嚟，打五十大阪封面照片" onerror="handleImageError(this)" class="w-full h-full object-cover rounded-[4px] bg-[#F3E9DF]" />`;
