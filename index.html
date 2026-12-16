@@ -1425,27 +1425,9 @@
     function loadState() {
       const fallback = createDefaultState();
       try {
-        // Read exported snapshot from <template id="exported-state-template"> if present
-        let exported = null;
-        const tpl = document.getElementById('exported-state-template');
-        const tplText = (tpl && tpl.textContent) ? tpl.textContent.trim() : '';
-        if (tplText) {
-          try {
-            exported = JSON.parse(tplText);
-          } catch (e) {
-            exported = null;
-          }
-        }
         const raw = localStorage.getItem(STORAGE_KEY);
-        let parsed = exported;
-        if (!parsed && raw) {
-          try {
-            parsed = JSON.parse(raw);
-          } catch (e) {
-            parsed = null;
-          }
-        }
-        if (!parsed) return fallback;
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
         return {
           ...fallback,
           ...parsed,
@@ -1843,14 +1825,10 @@
       `;
 
       const bottomAddButtonHtml = `
-        <div class="pt-1 pb-2 flex flex-col items-center gap-2">
+        <div class="pt-1 pb-2 flex justify-center">
           <button type="button" onclick="openScheduleEditModal(null)"
             class="px-3.5 py-1.5 rounded-xl bg-[#F3E9DF] hover:bg-[#E7D8C8] border border-[#D8C2AA] text-[#5C4033] text-xs font-bold transition">
             ＋ 新增行程
-          </button>
-          <button type="button" onclick="exportHtmlWithCurrentContent()"
-            class="px-2 py-0.5 rounded-lg bg-[#F7F1EA] hover:bg-[#EDE2D5] border border-[#E2D3C2] text-[#7A5E4A] text-[10px] font-medium transition">
-            匯出含目前內容的 HTML
           </button>
         </div>
       `;
@@ -2025,46 +2003,6 @@
       closeScheduleEditModal();
       renderApp();
       showToast('已刪除行程');
-    }
-
-    // Build and download a standalone HTML file pre-loaded with the user's current appState
-    function exportHtmlWithCurrentContent() {
-      try {
-        const snapshotJson = JSON.stringify(appState);
-        const docClone = document.documentElement.cloneNode(true);
-        const toastEl = docClone.querySelector('#toast-banner');
-        if (toastEl) toastEl.classList.add('hidden');
-        ['cover-photo-modal', 'schedule-view-modal', 'schedule-edit-modal', 'shop-category-modal', 'shop-item-modal', 'jp-category-modal', 'jp-show-modal', 'cloud-sync-modal'].forEach(id => {
-          const modalEl = docClone.querySelector(`#${id}`);
-          if (modalEl) modalEl.classList.add('hidden');
-        });
-
-        // Remove any prior exported template before inserting the latest snapshot
-        docClone.querySelectorAll('#exported-state-template, #exported-initial-state').forEach(el => el.remove());
-
-        const tplEl = document.createElement('template');
-        tplEl.id = 'exported-state-template';
-        tplEl.textContent = snapshotJson;
-
-        const targetBody = docClone.querySelector('body');
-        if (targetBody) {
-          targetBody.appendChild(tplEl);
-        }
-
-        const serialized = '<!DOCTYPE html>\n' + docClone.outerHTML;
-        const blob = new Blob([serialized], { type: 'text/html;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = 'osaka-trip-updated.html';
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-        showToast('已匯出含目前內容的 HTML');
-      } catch (err) {
-        showToast('匯出失敗，請再試一次');
-      }
     }
 
     // =========================================================================
