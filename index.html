@@ -1745,10 +1745,6 @@
               </div>
               <p class="text-[11px] text-[#7A5E4A] leading-relaxed break-words">${escapeHtml(day.subtitle || '')}</p>
             </div>
-            <button type="button" onclick="exportHtmlWithCurrentContent()"
-              class="px-2.5 py-1 rounded-xl bg-[#F3E9DF] hover:bg-[#E7D8C8] text-[#5C4033] text-[11px] font-bold shrink-0 transition">
-              匯出含目前內容的 HTML
-            </button>
           </div>
         </section>
       `;
@@ -1829,10 +1825,14 @@
       `;
 
       const bottomAddButtonHtml = `
-        <div class="pt-1 pb-2 flex justify-center">
+        <div class="pt-1 pb-2 flex flex-col items-center gap-2">
           <button type="button" onclick="openScheduleEditModal(null)"
             class="px-3.5 py-1.5 rounded-xl bg-[#F3E9DF] hover:bg-[#E7D8C8] border border-[#D8C2AA] text-[#5C4033] text-xs font-bold transition">
             ＋ 新增行程
+          </button>
+          <button type="button" onclick="exportHtmlWithCurrentContent()"
+            class="px-2 py-0.5 rounded-lg bg-[#F7F1EA] hover:bg-[#EDE2D5] border border-[#E2D3C2] text-[#7A5E4A] text-[10px] font-medium transition">
+            匯出含目前內容的 HTML
           </button>
         </div>
       `;
