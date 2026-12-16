@@ -1425,9 +1425,27 @@
     function loadState() {
       const fallback = createDefaultState();
       try {
+        // Read exported snapshot from <template id="exported-state-template"> if present
+        let exported = null;
+        const tpl = document.getElementById('exported-state-template');
+        const tplText = (tpl && tpl.textContent) ? tpl.textContent.trim() : '';
+        if (tplText) {
+          try {
+            exported = JSON.parse(tplText);
+          } catch (e) {
+            exported = null;
+          }
+        }
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return fallback;
-        const parsed = JSON.parse(raw);
+        let parsed = exported;
+        if (!parsed && raw) {
+          try {
+            parsed = JSON.parse(raw);
+          } catch (e) {
+            parsed = null;
+          }
+        }
+        if (!parsed) return fallback;
         return {
           ...fallback,
           ...parsed,
