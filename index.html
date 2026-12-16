@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Courier+Prime:wght@400;700&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet" />
   <script>
+    // Configure custom font families for Tailwind utility classes
     tailwind.config = {
       theme: {
         extend: {
@@ -23,6 +24,7 @@
     };
   </script>
   <style>
+    /* Hide horizontal scrollbars on pill/tab strips while preserving scroll */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -31,6 +33,7 @@
       scrollbar-width: none;
     }
 
+    /* Warm mocha paper & subtle grid background */
     .mocha-paper-bg {
       background-color: #F5EFE8;
       background-image:
@@ -40,200 +43,96 @@
       background-size: 20px 20px, 24px 24px, 24px 24px;
     }
 
-    /* 手帳頂部黏貼膠帶樣式 (Washi Tape on Top Edge) */
-    .washi-top-tape {
+    /* Scrapbook board outer frame & inner dashed notebook sheet */
+    .scrapbook-board-outer {
       position: relative;
-      height: 16px;
-      border-radius: 3px;
-      background:
-        repeating-linear-gradient(
-          90deg,
-          rgba(255, 252, 246, 0.45) 0px,
-          rgba(255, 252, 246, 0.45) 2px,
-          transparent 2px,
-          transparent 6px
-        ),
-        linear-gradient(135deg, rgba(214, 173, 142, 0.85), rgba(182, 142, 112, 0.78));
-      box-shadow: 0 2px 4px rgba(58, 43, 34, 0.14);
+      padding: 6px;
+      border-radius: 24px;
+      background: linear-gradient(145deg, #B98E68, #8E6543);
+      border: 1.5px solid #6E4B2E;
+      box-shadow:
+        0 8px 18px -10px rgba(45, 31, 20, 0.36),
+        inset 0 1px 1px rgba(255, 245, 232, 0.55);
     }
 
-    /* 整個封面橫幅的外框樣式 (Whole Banner Frame - Layered Paper Scrapbook Style) */
-    .banner-outer-frame {
+    .scrapbook-board-inner {
       position: relative;
-      padding: 8px;
-      border-radius: 28px;
-      border: 2px solid #8D6E52;
-      background-color: #E7EFE9;
+      border-radius: 19px;
+      background-color: #FAF4EA;
       background-image:
-        radial-gradient(rgba(74, 108, 86, 0.14) 0.9px, transparent 0),
-        linear-gradient(150deg, rgba(255, 253, 249, 0.72), rgba(203, 218, 207, 0.38));
-      background-size: 10px 10px, auto;
-      box-shadow:
-        0 10px 22px -12px rgba(44, 51, 46, 0.32),
-        0 3px 0 #C5B29E,
-        inset 0 0 0 1.5px rgba(255, 253, 249, 0.9);
+        linear-gradient(to right, rgba(166, 132, 102, 0.13) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(166, 132, 102, 0.13) 1px, transparent 1px);
+      background-size: 16px 16px;
+      border: 1.5px dashed rgba(120, 86, 56, 0.45);
+      box-shadow: inset 0 1px 4px rgba(84, 58, 36, 0.12);
     }
 
-    .cover-banner-card {
-      position: relative;
-      border-radius: 21px;
-      background-color: #F4F7F2;
-      background-image:
-        radial-gradient(rgba(92, 122, 103, 0.11) 0.85px, transparent 0),
-        repeating-linear-gradient(
-          -18deg,
-          rgba(255, 255, 255, 0.45) 0px,
-          rgba(255, 255, 255, 0.45) 2px,
-          transparent 2px,
-          transparent 6px
-        ),
-        linear-gradient(135deg, rgba(252, 251, 248, 0.94), rgba(235, 242, 236, 0.86));
-      background-size: 10px 10px, auto, auto;
-      border: 1.5px solid #B6C6BA;
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.92),
-        0 1px 3px rgba(44, 51, 46, 0.08);
-    }
-
-    .cover-banner-card::before {
-      content: "";
+    /* Decorative washi tape strips on the cover banner */
+    .washi-tape {
       position: absolute;
-      inset: 6px;
-      border-radius: 16px;
-      border: 1.5px dashed rgba(92, 122, 103, 0.42);
-      pointer-events: none;
-    }
-
-    .cover-medallion-frame {
-      position: relative;
-      border-radius: 9999px;
-      padding: 5px;
-      background: linear-gradient(145deg, #FFFDF9, #E4D5C3);
-      border: 2px solid #9D7A58;
-      box-shadow:
-        0 8px 18px -8px rgba(58, 43, 34, 0.35),
-        inset 0 0 0 2px rgba(255, 253, 249, 0.85);
-    }
-
-    .cover-medallion-frame::after {
-      content: "";
-      position: absolute;
-      inset: 3px;
-      border-radius: 9999px;
-      border: 1px dashed rgba(132, 96, 62, 0.45);
-      pointer-events: none;
-    }
-
-    .cover-square-photo-frame {
-      position: relative;
-      border-radius: 16px;
-      padding: 6px 6px 12px 6px;
-      background-color: #FFFDF9;
-      background-image:
-        repeating-linear-gradient(
-          0deg,
-          rgba(120, 92, 66, 0.045) 0px,
-          rgba(120, 92, 66, 0.045) 1px,
-          transparent 1px,
-          transparent 5px
-        );
-      border: 2px solid #8D6E52;
-      box-shadow:
-        0 6px 14px -6px rgba(44, 51, 46, 0.28),
-        0 2px 0 #CBB8A3,
-        inset 0 0 0 1px rgba(255, 255, 255, 0.95);
-    }
-
-    .cover-square-photo-frame::after {
-      content: "";
-      position: absolute;
-      inset: 3px;
-      border-radius: 13px;
-      border: 1px dashed rgba(141, 110, 82, 0.42);
-      pointer-events: none;
-    }
-
-    .cover-inner-frame {
-      border-radius: 16px;
-      padding: 10px 12px;
-      border: 1.5px dashed rgba(92, 122, 103, 0.45);
-      background-color: rgba(255, 252, 247, 0.68);
-      box-shadow:
-        inset 0 1px 3px rgba(63, 89, 73, 0.08);
-    }
-
-    .sketchbook-note-card {
-      position: relative;
-      border-radius: 14px;
-      padding: 8px 10px;
-      background-color: #FFFDF9;
-      background-image:
-        repeating-linear-gradient(
-          0deg,
-          transparent 0px,
-          transparent 19px,
-          rgba(110, 138, 119, 0.16) 19px,
-          rgba(110, 138, 119, 0.16) 20px
-        );
-      border: 1.5px solid #B9C7BC;
-      box-shadow:
-        0 3px 8px -4px rgba(44, 51, 46, 0.16),
-        0 2px 0 #D8DFD9;
-    }
-
-    /* 日式手帳相框與封面框線（厚紙卡層疊感） */
-    .scrapbook-photo-frame {
-      padding: 5px 5px 10px 5px;
-      background-color: #FFFDF9;
-      border: 1.5px solid #BFA181;
-      border-radius: 14px;
-      box-shadow:
-        0 5px 12px -4px rgba(58, 43, 34, 0.28),
-        0 2px 0 #DFC9B1,
-        inset 0 0 0 1px rgba(255, 255, 255, 0.9);
-    }
-
-    .scrapbook-title-frame {
-      position: relative;
-      background-color: #FFFDF9;
-      background-image:
-        repeating-linear-gradient(
-          0deg,
-          rgba(140, 104, 72, 0.055) 0px,
-          rgba(140, 104, 72, 0.055) 1px,
-          transparent 1px,
-          transparent 5px
-        ),
-        linear-gradient(180deg, rgba(255, 253, 250, 0.95), rgba(247, 238, 225, 0.92));
-      border: 1.5px solid #BFA181;
-      box-shadow:
-        0 5px 12px -4px rgba(58, 43, 34, 0.26),
-        0 2px 0 #DFC9B1,
-        0 1px 0 rgba(255, 255, 255, 0.95) inset;
-    }
-
-    .scrapbook-title-frame::after {
-      content: "";
-      position: absolute;
-      inset: 3px;
-      border: 1px dashed rgba(150, 114, 78, 0.38);
-      border-radius: 12px;
-      pointer-events: none;
-    }
-
-    .title-sticker-tape {
-      position: absolute;
-      top: -6px;
-      right: 14px;
-      width: 44px;
       height: 11px;
       border-radius: 2px;
-      background: rgba(214, 173, 142, 0.72);
-      box-shadow: 0 1px 3px rgba(58, 43, 34, 0.14);
-      transform: rotate(4deg);
+      box-shadow: 0 1px 2px rgba(58, 43, 34, 0.16);
       pointer-events: none;
+      z-index: 4;
     }
 
+    .washi-tape-top-left {
+      width: 46px;
+      top: -4px;
+      left: 12px;
+      transform: rotate(-16deg);
+      background:
+        repeating-linear-gradient(
+          45deg,
+          rgba(235, 168, 162, 0.85) 0px,
+          rgba(235, 168, 162, 0.85) 5px,
+          rgba(255, 250, 242, 0.85) 5px,
+          rgba(255, 250, 242, 0.85) 10px
+        );
+    }
+
+    .washi-tape-top-right {
+      width: 44px;
+      top: -4px;
+      right: 12px;
+      transform: rotate(15deg);
+      background:
+        repeating-linear-gradient(
+          -45deg,
+          rgba(143, 184, 168, 0.85) 0px,
+          rgba(143, 184, 168, 0.85) 5px,
+          rgba(255, 250, 242, 0.85) 5px,
+          rgba(255, 250, 242, 0.85) 10px
+        );
+    }
+
+    /* Polaroid frame and red travel stamp */
+    .polaroid-card {
+      background-color: #FFFDF9;
+      padding: 4px 4px 14px 4px;
+      border-radius: 8px;
+      border: 1px solid #D5C1AB;
+      box-shadow:
+        0 4px 10px -3px rgba(58, 43, 34, 0.24),
+        0 1.5px 0 #DFC9B1;
+      transform: rotate(-2deg);
+    }
+
+    .osaka-red-stamp {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1px 5px;
+      border: 1px solid rgba(178, 58, 45, 0.72);
+      border-radius: 4px;
+      color: #A83528;
+      background-color: rgba(214, 78, 62, 0.06);
+      transform: rotate(-3deg);
+      line-height: 1.1;
+    }
+
+    /* Smooth bottom-up modal entrance */
     @keyframes sheetIn {
       from {
         transform: translateY(16px);
@@ -244,6 +143,7 @@
         opacity: 1;
       }
     }
+
     .animate-sheet {
       animation: sheetIn 0.2s ease-out forwards;
     }
@@ -300,7 +200,7 @@
   <input type="file" id="metro-map-file-input" accept="image/*" onchange="handleMetroMapUpload(event)" class="hidden" />
 
   <!-- ===================================================================== -->
-  <!-- 彈窗 0：封面照片編輯 Modal（點選封面橫幅可上傳／貼網址／重設）          -->
+  <!-- 彈窗 0：封面照片編輯 Modal                                             -->
   <!-- ===================================================================== -->
   <div id="cover-photo-modal"
     class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-3"
@@ -316,12 +216,11 @@
       </div>
 
       <div class="rounded-2xl bg-[#F7F1EA] border border-[#E4D5C5] p-3 flex items-center gap-3">
-        <img id="cover-modal-preview" src="" alt="封面照片預覽" onerror="handleImageError(this)"
-          class="w-20 h-20 object-cover rounded-2xl border border-[#D8C2AA] shrink-0" />
+        <div id="cover-modal-preview-box" class="w-20 h-20 rounded-2xl border border-[#D8C2AA] overflow-hidden shrink-0 bg-[#EFE3D5] flex items-center justify-center"></div>
         <div class="space-y-1.5 flex-1 min-w-0">
           <div class="font-bold text-[#3A2B22]">人嚟，打五十大阪</div>
           <p class="text-[11px] text-[#7A5E4A] leading-relaxed">
-            可從相簿選擇照片，或貼上圖片網址；若照片無法顯示，點此即可更換。
+            可從裝置選擇照片，或貼上圖片網址；也可隨時還原預設大阪通天閣拍立得插畫。
           </p>
         </div>
       </div>
@@ -359,7 +258,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- 彈窗 1A：行程純檢視 Modal（點選卡片先看詳情，需再按「編輯行程」才改） -->
+  <!-- 彈窗 1A：行程純檢視 Modal                                             -->
   <!-- ===================================================================== -->
   <div id="schedule-view-modal"
     class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-3"
@@ -757,14 +656,12 @@
     </div>
   </div>
 
+  <!-- 主應用程式邏輯（先載入狀態並暴露 window.appState / window.renderApp / window.saveState） -->
   <script>
-    // =========================================================================
-    // 常數與預設資料 (Constants & Default State)
-    // =========================================================================
     const STORAGE_KEY = 'osaka_hitogoi_50_mocha_app_v3';
-    const DEFAULT_COVER_PHOTO = 'https://placehold.co/320x320/EFE2D2/5C4033?text=Osaka+1%2F3-1%2F9';
+    const DEFAULT_COVER_PHOTO = 'DEFAULT_TSUTENKAKU_SVG';
+    const DEFAULT_METRO_MAP = 'DEFAULT_METRO_SVG';
     const FALLBACK_PHOTO = 'https://placehold.co/600x400/EFE4D8/5C4033?text=Osaka+Trip';
-    const DEFAULT_METRO_MAP = 'https://placehold.co/900x600/F5EFE8/5C4033?text=Osaka+Metro+Map+%28Tap+Edit+to+Upload%29';
     const SETTLE_UP_URL = 'https://join.settleup.app/ndJWNB5tz1dpX4RfZkgo';
 
     const TAB_THEMES = {
@@ -808,6 +705,7 @@
 
     let viewingScheduleId = null;
 
+    // Build a Google Maps search URL or pass through an existing HTTP(S) URL
     function buildMapUrl(rawLocation, fallbackQuery) {
       const val = (rawLocation || '').trim();
       if (/^https?:\/\//i.test(val)) {
@@ -815,6 +713,105 @@
       }
       const q = val || fallbackQuery || 'Osaka Japan';
       return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+    }
+
+    // Default Tsutenkaku Polaroid illustration SVG
+    function getDefaultTsutenkakuSvg(sizeClass = 'w-full h-full') {
+      return `
+        <svg viewBox="0 0 180 200" class="${sizeClass} block" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#DCEBF5" />
+              <stop offset="65%" stop-color="#F8E7D8" />
+              <stop offset="100%" stop-color="#F6D5BE" />
+            </linearGradient>
+          </defs>
+          <rect width="180" height="200" fill="url(#skyGrad)" />
+          <path d="M0 132 L180 132 L180 200 L0 200 Z" fill="#E8D2BE" />
+          <path d="M0 148 L180 148 L180 200 L0 200 Z" fill="#D5B89E" />
+          <rect x="6" y="88" width="34" height="58" rx="3" fill="#F2C89B" stroke="#7A5234" stroke-width="1.5" />
+          <rect x="11" y="96" width="9" height="11" rx="1" fill="#FFFDF9" opacity="0.85" />
+          <rect x="24" y="96" width="9" height="11" rx="1" fill="#FFFDF9" opacity="0.85" />
+          <rect x="11" y="113" width="9" height="11" rx="1" fill="#FFFDF9" opacity="0.85" />
+          <rect x="24" y="113" width="9" height="11" rx="1" fill="#FFFDF9" opacity="0.85" />
+          <rect x="140" y="82" width="34" height="64" rx="3" fill="#E3B386" stroke="#7A5234" stroke-width="1.5" />
+          <rect x="146" y="91" width="9" height="12" rx="1" fill="#FFFDF9" opacity="0.85" />
+          <rect x="159" y="91" width="9" height="12" rx="1" fill="#FFFDF9" opacity="0.85" />
+          <rect x="146" y="110" width="9" height="12" rx="1" fill="#FFFDF9" opacity="0.85" />
+          <rect x="159" y="110" width="9" height="12" rx="1" fill="#FFFDF9" opacity="0.85" />
+          <line x1="90" y1="12" x2="90" y2="42" stroke="#6E4E37" stroke-width="2.2" stroke-linecap="round" />
+          <circle cx="90" cy="12" r="2.5" fill="#C94A38" />
+          <rect x="74" y="42" width="32" height="12" rx="3" fill="#FFFDF9" stroke="#6E4E37" stroke-width="1.6" />
+          <circle cx="83" cy="48" r="2" fill="#C94A38" />
+          <circle cx="90" cy="48" r="2" fill="#E09F3E" />
+          <circle cx="97" cy="48" r="2" fill="#5B8C68" />
+          <path d="M77 54 L103 54 L112 142 L68 142 Z" fill="#FFFDF9" stroke="#6E4E37" stroke-width="1.8" />
+          <line x1="75" y1="78" x2="105" y2="78" stroke="#6E4E37" stroke-width="1.5" />
+          <line x1="72" y1="106" x2="108" y2="106" stroke="#6E4E37" stroke-width="1.5" />
+          <path d="M72 142 Q90 116 108 142 Z" fill="#7A5234" />
+          <path d="M56 142 L124 142 L134 156 L46 156 Z" fill="#C94A38" stroke="#6E4E37" stroke-width="1.5" />
+          <rect x="44" y="156" width="92" height="24" rx="4" fill="#FFF5E8" stroke="#7A5234" stroke-width="1.5" />
+          <rect x="52" y="162" width="22" height="10" rx="2" fill="#E87A5D" />
+          <rect x="79" y="162" width="22" height="10" rx="2" fill="#E09F3E" />
+          <rect x="106" y="162" width="22" height="10" rx="2" fill="#6E9E78" />
+          <path d="M0 180 Q45 170 90 180 T180 180 L180 200 L0 200 Z" fill="#F2DEC8" />
+        </svg>
+      `;
+    }
+
+    // Default Osaka Metro schematic diagram SVG
+    function getDefaultMetroSvg() {
+      return `
+        <svg viewBox="0 0 640 420" class="w-full h-auto block rounded-xl" xmlns="http://www.w3.org/2000/svg">
+          <rect width="640" height="420" fill="#FAF6F0" />
+          <rect x="14" y="14" width="612" height="392" rx="16" fill="none" stroke="#DFCBB7" stroke-width="2" stroke-dasharray="6 5" />
+          <text x="36" y="44" font-family="Noto Serif TC, serif" font-size="18" font-weight="700" fill="#3A2B22">Osaka Metro 常用路線示意圖</text>
+          <text x="36" y="64" font-family="Inter, sans-serif" font-size="11" fill="#7C5F49">點擊上方「編輯路線圖」可上傳或貼上完整大阪地鐵路線圖</text>
+
+          <!-- 御堂筋線 (紅線 M) -->
+          <line x1="250" y1="88" x2="250" y2="365" stroke="#D64550" stroke-width="7" stroke-linecap="round" />
+          <!-- 谷町線 (紫線 T) -->
+          <line x1="395" y1="95" x2="395" y2="355" stroke="#8E549E" stroke-width="7" stroke-linecap="round" />
+          <!-- 中央線 (綠線 C) -->
+          <line x1="75" y1="225" x2="555" y2="225" stroke="#3C9A5F" stroke-width="7" stroke-linecap="round" />
+          <!-- 千日前線 (粉紅線 S) -->
+          <line x1="145" y1="295" x2="485" y2="295" stroke="#E07A9F" stroke-width="6" stroke-linecap="round" />
+
+          <!-- 梅田 / 東梅田 -->
+          <circle cx="250" cy="128" r="8" fill="#FFFDF9" stroke="#D64550" stroke-width="3" />
+          <text x="266" y="124" font-family="Noto Sans TC, sans-serif" font-size="13" font-weight="700" fill="#3A2B22">梅田 Umeda</text>
+          <circle cx="395" cy="128" r="7" fill="#FFFDF9" stroke="#8E549E" stroke-width="3" />
+          <text x="408" y="132" font-family="Noto Sans TC, sans-serif" font-size="12" font-weight="700" fill="#5C4033">東梅田</text>
+
+          <!-- 中崎町 -->
+          <circle cx="395" cy="176" r="7" fill="#FFFDF9" stroke="#8E549E" stroke-width="3" />
+          <text x="410" y="180" font-family="Noto Sans TC, sans-serif" font-size="12" font-weight="700" fill="#5C4033">中崎町 Nakazaki</text>
+
+          <!-- 本町 -->
+          <circle cx="250" cy="225" r="8" fill="#FFFDF9" stroke="#3A2B22" stroke-width="3" />
+          <text x="265" y="216" font-family="Noto Sans TC, sans-serif" font-size="12" font-weight="700" fill="#3A2B22">本町 Hommachi</text>
+
+          <!-- 心齋橋 -->
+          <circle cx="250" cy="262" r="8" fill="#FFFDF9" stroke="#D64550" stroke-width="3" />
+          <text x="266" y="266" font-family="Noto Sans TC, sans-serif" font-size="13" font-weight="700" fill="#3A2B22">心齋橋 Shinsaibashi</text>
+
+          <!-- 難波 -->
+          <circle cx="250" cy="318" r="9" fill="#FFFDF9" stroke="#D64550" stroke-width="3.5" />
+          <text x="266" y="322" font-family="Noto Sans TC, sans-serif" font-size="13" font-weight="700" fill="#3A2B22">難波 Namba</text>
+
+          <!-- 谷町四丁目 -->
+          <circle cx="395" cy="225" r="8" fill="#FFFDF9" stroke="#3A2B22" stroke-width="3" />
+          <text x="408" y="216" font-family="Noto Sans TC, sans-serif" font-size="12" font-weight="700" fill="#3A2B22">谷町四丁目（大阪城）</text>
+
+          <!-- 大阪港 -->
+          <circle cx="95" cy="225" r="7" fill="#FFFDF9" stroke="#3C9A5F" stroke-width="3" />
+          <text x="72" y="250" font-family="Noto Sans TC, sans-serif" font-size="11" font-weight="700" fill="#2F6B43">大阪港</text>
+
+          <!-- 動物園前 / 惠美須町 -->
+          <circle cx="250" cy="355" r="7" fill="#FFFDF9" stroke="#D64550" stroke-width="3" />
+          <text x="266" y="359" font-family="Noto Sans TC, sans-serif" font-size="12" font-weight="700" fill="#5C4033">動物園前／新世界</text>
+        </svg>
+      `;
     }
 
     function createDefaultState() {
@@ -1419,9 +1416,6 @@
       };
     }
 
-    // =========================================================================
-    // 工具函式與狀態持久化 (Helpers & Persistence)
-    // =========================================================================
     function escapeHtml(str) {
       if (!str) return '';
       return String(str)
@@ -1498,12 +1492,14 @@
       }
     }
 
+    // Initialize state and expose window.appState immediately
     let appState = loadState();
     window.appState = appState;
 
     function saveState(options = {}) {
+      window.appState = appState;
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(window.appState));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
       } catch (err) {
         showToast('資料太大，部分內容未存入本機');
       }
@@ -1511,7 +1507,9 @@
         window.scheduleCloudPush(options.scope || 'all');
       }
     }
+    window.saveState = saveState;
 
+    // Resize and compress uploaded images to keep localStorage & Firestore documents compact
     function compressImageFile(file, maxEdge = 480, quality = 0.7) {
       return new Promise((resolve, reject) => {
         if (!file || !file.type.startsWith('image/')) {
@@ -1547,9 +1545,6 @@
       });
     }
 
-    // =========================================================================
-    // 分頁切換與底部導覽列更新 (Navigation)
-    // =========================================================================
     function switchTab(tabKey) {
       appState.activeTab = tabKey;
       saveState();
@@ -1577,40 +1572,21 @@
     }
 
     // =========================================================================
-    // 主渲染入口 (Main Render)
+    // 1. 行程分頁
     // =========================================================================
-    function renderApp() {
-      const container = document.getElementById('main-content');
-      if (!container) return;
-
-      if (appState.activeTab === 'schedule') {
-        container.innerHTML = renderScheduleTab();
-      } else if (appState.activeTab === 'metro') {
-        container.innerHTML = renderMetroTab();
-      } else if (appState.activeTab === 'shopping') {
-        container.innerHTML = renderShoppingTab();
-      } else if (appState.activeTab === 'settle') {
-        container.innerHTML = renderSettleTab();
-      } else if (appState.activeTab === 'currency') {
-        container.innerHTML = renderCurrencyTab();
-      } else if (appState.activeTab === 'jpcards') {
-        container.innerHTML = renderJpCardsTab();
-      }
-      if (typeof window.refreshCloudSyncUI === 'function') {
-        window.refreshCloudSyncUI();
+    function syncCoverModalPreview(src) {
+      const box = document.getElementById('cover-modal-preview-box');
+      if (!box) return;
+      if (!src || src === DEFAULT_COVER_PHOTO) {
+        box.innerHTML = getDefaultTsutenkakuSvg('w-full h-full');
+      } else {
+        box.innerHTML = `<img src="${escapeHtml(src)}" alt="封面照片預覽" onerror="handleImageError(this)" class="w-full h-full object-cover" />`;
       }
     }
 
-    // =========================================================================
-    // 1. 行程分頁：封面 Banner＋氣溫與氣象列＋每日行程泡泡＋檢視/編輯 Modal
-    // =========================================================================
     function openCoverPhotoModal() {
       const currentSrc = appState.coverPhoto || DEFAULT_COVER_PHOTO;
-      const previewImg = document.getElementById('cover-modal-preview');
-      if (previewImg) {
-        previewImg.dataset.fallbackApplied = '';
-        previewImg.src = currentSrc;
-      }
+      syncCoverModalPreview(currentSrc);
       const urlInput = document.getElementById('cover-photo-url-input');
       if (urlInput) {
         urlInput.value = currentSrc.startsWith('http') ? currentSrc : '';
@@ -1636,12 +1612,8 @@
       try {
         const compressed = await compressImageFile(file, 640, 0.75);
         appState.coverPhoto = compressed;
-        saveState();
-        const previewImg = document.getElementById('cover-modal-preview');
-        if (previewImg) {
-          previewImg.dataset.fallbackApplied = '';
-          previewImg.src = compressed;
-        }
+        saveState({ scope: 'trip' });
+        syncCoverModalPreview(compressed);
         renderApp();
         showToast('已更新封面照片');
       } catch (err) {
@@ -1657,34 +1629,33 @@
         return;
       }
       appState.coverPhoto = url;
-      saveState();
-      const previewImg = document.getElementById('cover-modal-preview');
-      if (previewImg) {
-        previewImg.dataset.fallbackApplied = '';
-        previewImg.src = url;
-      }
+      saveState({ scope: 'trip' });
+      syncCoverModalPreview(url);
       renderApp();
       showToast('已更新封面照片');
     }
 
     function resetCoverPhotoToDefault() {
       appState.coverPhoto = DEFAULT_COVER_PHOTO;
-      saveState();
-      const previewImg = document.getElementById('cover-modal-preview');
-      if (previewImg) {
-        previewImg.dataset.fallbackApplied = '';
-        previewImg.src = DEFAULT_COVER_PHOTO;
-      }
+      saveState({ scope: 'trip' });
+      syncCoverModalPreview(DEFAULT_COVER_PHOTO);
       const urlInput = document.getElementById('cover-photo-url-input');
       if (urlInput) urlInput.value = '';
       renderApp();
-      showToast('已還原封面照片');
+      showToast('已還原預設封面照片');
     }
 
     function selectDay(index) {
       appState.selectedDayIndex = index;
-      saveState();
+      saveState({ scope: 'trip' });
       renderApp();
+    }
+
+    function renderPolaroidMedia(coverSrc) {
+      if (!coverSrc || coverSrc === DEFAULT_COVER_PHOTO) {
+        return getDefaultTsutenkakuSvg('w-full h-full rounded-[4px]');
+      }
+      return `<img src="${escapeHtml(coverSrc)}" alt="人嚟，打五十大阪封面照片" onerror="handleImageError(this)" class="w-full h-full object-cover rounded-[4px] bg-[#F3E9DF]" />`;
     }
 
     function renderScheduleTab() {
@@ -1694,42 +1665,60 @@
       const coverSrc = appState.coverPhoto || DEFAULT_COVER_PHOTO;
 
       const coverBannerHtml = `
-        <div class="banner-outer-frame">
-          <section onclick="openCoverPhotoModal()" title="更換封面照片"
-            class="relative cover-banner-card px-3.5 py-3.5 sm:px-4 sm:py-4 cursor-pointer hover:brightness-[0.99] transition">
-            <div class="w-16 washi-top-tape -rotate-4 -top-1.5 left-6 z-10 pointer-events-none"></div>
-            <div class="w-14 washi-top-tape rotate-4 -top-1.5 right-6 z-10 pointer-events-none"></div>
+        <div class="scrapbook-board-outer">
+          <div class="washi-tape washi-tape-top-left"></div>
+          <div class="washi-tape washi-tape-top-right"></div>
 
-            <div class="cover-inner-frame relative z-[1] flex items-center gap-3 sm:gap-4">
-              <div class="cover-square-photo-frame shrink-0">
-                <img src="${escapeHtml(coverSrc)}" alt="人嚟，打五十大阪封面照片"
-                  onerror="handleImageError(this)"
-                  class="w-28 h-28 sm:w-32 sm:h-32 object-cover rounded-xl bg-[#F3E9DF]" />
-              </div>
-
-              <div class="sketchbook-note-card min-w-0 flex-1 space-y-0.5">
-                <div class="flex items-center justify-between gap-1">
-                  <span class="font-script text-lg sm:text-xl font-bold text-[#3F5949] leading-none">
-                    Osaka Sketchbook
-                  </span>
-                  <button type="button" onclick="event.stopPropagation(); openCloudSyncModal();"
-                    id="header-sync-pill"
-                    class="px-2 py-0.5 rounded-full bg-[#EBF1ED] hover:bg-[#DCE7DF] border border-[#BFD0C5] text-[10px] font-bold text-[#3F5949] shrink-0 transition">
-                    ☁️ 同步設定
-                  </button>
-                </div>
-                <h1 class="font-serif text-lg sm:text-xl font-black text-[#2C332E] leading-tight pt-0.5 border-b border-dashed border-[#C7D3CA] pb-1">
-                  ${escapeHtml(appState.tripTitle || '人嚟，打五十大阪')}
-                </h1>
-                <div class="font-script text-base font-bold text-[#3A2B22] pt-0.5">
-                  大阪七日旅行手帳
-                </div>
-                <div class="font-mono text-[11px] font-bold text-[#5C635D]">
-                  1 月 3–9 日
-                </div>
+          <div class="scrapbook-board-inner">
+            <div class="hidden sm:flex items-center justify-center w-9 h-9 rounded-full border border-dashed border-[#A89A8A]/65 text-[#8A7B6A] absolute top-1.5 right-14 rotate-12 pointer-events-none z-[3]">
+              <div class="text-center leading-none">
+                <div class="text-[6.5px] font-mono tracking-wider">OSAKA</div>
+                <div class="text-[9px] font-serif font-bold">旅</div>
+                <div class="text-[5.5px] font-mono">ROSKE</div>
               </div>
             </div>
-          </section>
+
+            <section onclick="openCoverPhotoModal()" title="更換封面照片"
+              class="relative px-3 py-2.5 sm:px-4 sm:py-3 cursor-pointer hover:brightness-[0.99] transition">
+              <div class="relative z-[1] flex items-center gap-3 sm:gap-3.5">
+                <div class="polaroid-card shrink-0">
+                  <div class="w-20 h-20 sm:w-24 sm:h-24 overflow-hidden rounded-[4px]">
+                    ${renderPolaroidMedia(coverSrc)}
+                  </div>
+                  <div class="font-script text-[11px] sm:text-xs font-bold text-[#4A3222] text-center leading-none mt-1">
+                    Osaka 1/3 - 1/9
+                  </div>
+                </div>
+
+                <div class="min-w-0 flex-1 space-y-0.5">
+                  <div class="flex items-center justify-between gap-1.5">
+                    <span class="font-script text-lg sm:text-xl font-bold text-[#3F5949] leading-none truncate">
+                      Osaka Sketchbook
+                    </span>
+                    <button type="button" onclick="event.stopPropagation(); openCloudSyncModal();"
+                      id="header-sync-pill"
+                      class="px-2 py-0.5 rounded-full bg-[#EBF1ED]/95 hover:bg-[#DCE7DF] border border-[#BFD0C5] text-[10px] font-bold text-[#3F5949] shrink-0 transition">
+                      ☁️ 同步設定
+                    </button>
+                  </div>
+                  <h1 class="font-serif text-base sm:text-lg font-black text-[#2C332E] leading-tight pt-0.5 border-b border-dashed border-[#C7B49E] pb-1">
+                    ${escapeHtml(appState.tripTitle || '人嚟，打五十大阪')}
+                  </h1>
+                  <div class="font-serif text-xs sm:text-sm font-bold text-[#3A2B22] pt-0.5 leading-snug">
+                    大阪七日旅行手帳
+                  </div>
+                  <div class="flex items-center gap-2 pt-0.5">
+                    <span class="font-mono text-[10px] sm:text-xs font-bold text-[#4A3222] leading-none">
+                      1 月 3–9 日
+                    </span>
+                    <span class="osaka-red-stamp font-mono text-[7px] font-bold tracking-tight">
+                      OSAKA 2027 旅
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
         </div>
       `;
 
@@ -2013,7 +2002,7 @@
         });
       }
 
-      saveState();
+      saveState({ scope: 'trip' });
       closeScheduleEditModal();
       renderApp();
       showToast('已儲存行程');
@@ -2025,14 +2014,14 @@
       appState.days.forEach(d => {
         d.items = d.items.filter(i => i.id !== id);
       });
-      saveState();
+      saveState({ scope: 'trip' });
       closeScheduleEditModal();
       renderApp();
       showToast('已刪除行程');
     }
 
     // =========================================================================
-    // 1B. 地鐵路線分頁：顯示大阪地鐵路線圖，支援上傳照片、貼網址與編輯備註
+    // 2. 地鐵路線分頁
     // =========================================================================
     let metroEditMode = false;
     let metroFromQuery = '';
@@ -2128,6 +2117,13 @@
       renderApp();
     }
 
+    function renderMetroMapMedia(mapSrc) {
+      if (!mapSrc || mapSrc === DEFAULT_METRO_MAP) {
+        return getDefaultMetroSvg();
+      }
+      return `<img src="${escapeHtml(mapSrc)}" alt="大阪地鐵路線圖" onerror="handleImageError(this)" class="w-full max-h-[420px] object-contain rounded-xl bg-white" />`;
+    }
+
     function renderMetroTab() {
       const metro = appState.metroMap || { image: DEFAULT_METRO_MAP, note: '' };
       const mapSrc = metro.image || DEFAULT_METRO_MAP;
@@ -2208,8 +2204,7 @@
           </div>
 
           <div class="rounded-2xl bg-[#F7F1EA] border border-[#E4D5C5] p-2.5 overflow-hidden">
-            <img src="${escapeHtml(mapSrc)}" alt="大阪地鐵路線圖" onerror="handleImageError(this)"
-              class="w-full max-h-[420px] object-contain rounded-xl bg-white" />
+            ${renderMetroMapMedia(mapSrc)}
           </div>
 
           ${metro.note ? `
@@ -2235,7 +2230,7 @@
                 <label class="block font-bold text-[#5C4033] mb-1">或貼上地鐵圖網址</label>
                 <div class="flex items-center gap-2">
                   <input type="url" id="metro-url-input"
-                    value="${escapeHtml(mapSrc.startsWith('http') && !mapSrc.includes('placehold.co') ? mapSrc : '')}"
+                    value="${escapeHtml(mapSrc.startsWith('http') ? mapSrc : '')}"
                     placeholder="https://..."
                     class="flex-1 px-3 py-2 rounded-xl bg-[#FCFBF9] border border-[#D8C2AA] text-[#3A2B22]" />
                   <button type="button" onclick="applyMetroMapUrl()"
@@ -2248,7 +2243,7 @@
               <div>
                 <label class="block font-bold text-[#5C4033] mb-1">路線／轉乘備註</label>
                 <textarea id="metro-note-input" rows="2"
-                  oninput="appState.metroMap.note = this.value; saveState();"
+                  oninput="appState.metroMap.note = this.value; saveState({ scope: 'trip' });"
                   placeholder="寫下常用路線、ICOCA 或轉乘提醒..."
                   class="w-full px-3 py-2 rounded-xl bg-[#FCFBF9] border border-[#D8C2AA] text-[#3A2B22] leading-relaxed">${escapeHtml(metro.note || '')}</textarea>
               </div>
@@ -2280,7 +2275,7 @@
       try {
         const compressed = await compressImageFile(file, 960, 0.78);
         appState.metroMap.image = compressed;
-        saveState();
+        saveState({ scope: 'trip' });
         renderApp();
         showToast('已更新大阪地鐵路線圖');
       } catch (err) {
@@ -2296,20 +2291,20 @@
         return;
       }
       appState.metroMap.image = url;
-      saveState();
+      saveState({ scope: 'trip' });
       renderApp();
       showToast('已套用地鐵路線圖網址');
     }
 
     function resetMetroMapImage() {
       appState.metroMap.image = DEFAULT_METRO_MAP;
-      saveState();
+      saveState({ scope: 'trip' });
       renderApp();
       showToast('已重設地鐵路線圖');
     }
 
     // =========================================================================
-    // 2. 購物分頁：All / Desiree / Angeli / Linglee + 可收合新增表單
+    // 3. 購物分頁
     // =========================================================================
     function renderShoppingTab() {
       const shop = appState.shopping;
@@ -2337,17 +2332,17 @@
         <section class="rounded-3xl bg-[#FCFBF9] border border-[#E2D3C2] p-4 shadow-2xs space-y-2.5 text-xs">
           <div class="flex items-center justify-between">
             <span class="font-bold text-[#5C4033]">新增想買的東西</span>
-            <button type="button" onclick="appState.shopping.addExpanded = false; saveState(); renderApp();"
+            <button type="button" onclick="appState.shopping.addExpanded = false; saveState({ scope: 'shopping' }); renderApp();"
               class="text-[11px] text-[#8A6D57] hover:text-[#3A2B22] font-bold">
               收合 ✕
             </button>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <input type="text" value="${escapeHtml(shop.draftName)}"
-              oninput="appState.shopping.draftName = this.value; saveState();"
+              oninput="appState.shopping.draftName = this.value; saveState({ scope: 'shopping' });"
               placeholder="物品名稱"
               class="sm:col-span-2 px-3 py-2 rounded-xl bg-[#F7F1EA] border border-[#D8C2AA] text-[#3A2B22]" />
-            <select onchange="appState.shopping.draftCategory = this.value; saveState();"
+            <select onchange="appState.shopping.draftCategory = this.value; saveState({ scope: 'shopping' });"
               class="px-3 py-2 rounded-xl bg-[#F7F1EA] border border-[#D8C2AA] text-[#3A2B22]">
               ${shop.categories.map(c => `
                 <option value="${escapeHtml(c)}" ${c === currentDraftCat ? 'selected' : ''}>${escapeHtml(c)}</option>
@@ -2356,7 +2351,7 @@
           </div>
 
           <input type="text" value="${escapeHtml(shop.draftNote)}"
-            oninput="appState.shopping.draftNote = this.value; saveState();"
+            oninput="appState.shopping.draftNote = this.value; saveState({ scope: 'shopping' });"
             placeholder="店鋪或備註（選填）"
             class="w-full px-3 py-2 rounded-xl bg-[#F7F1EA] border border-[#D8C2AA] text-[#3A2B22]" />
 
@@ -2371,7 +2366,7 @@
               ${shop.draftPhoto ? `
                 <img src="${escapeHtml(shop.draftPhoto)}" alt="預覽" onerror="handleImageError(this)"
                   class="w-9 h-9 object-cover rounded-lg border border-[#D8C2AA]" />
-                <button type="button" onclick="appState.shopping.draftPhoto=''; saveState(); renderApp();"
+                <button type="button" onclick="appState.shopping.draftPhoto=''; saveState({ scope: 'shopping' }); renderApp();"
                   class="text-[11px] text-[#9E4730] underline">
                   清除
                 </button>
@@ -2384,7 +2379,7 @@
           </div>
         </section>
       ` : `
-        <button type="button" onclick="appState.shopping.addExpanded = true; saveState(); renderApp();"
+        <button type="button" onclick="appState.shopping.addExpanded = true; saveState({ scope: 'shopping' }); renderApp();"
           class="w-full py-2.5 px-4 rounded-2xl bg-[#FCFBF9] hover:bg-[#FFFDFB] border border-dashed border-[#D5B5A4] text-[#9E4F34] text-xs font-bold shadow-2xs transition flex items-center justify-center gap-1.5">
           <span>＋</span>
           <span>新增想買的東西</span>
@@ -2652,7 +2647,7 @@
     }
 
     // =========================================================================
-    // 3. Settle Up 分頁：連結開啟與複製
+    // 4. Settle Up 分頁
     // =========================================================================
     function renderSettleTab() {
       const url = appState.settle?.settleUrl || SETTLE_UP_URL;
@@ -2706,7 +2701,7 @@
     }
 
     // =========================================================================
-    // 4. 轉匯率分頁：JPY <-> HKD 雙向換算與自訂匯率
+    // 5. 轉匯率分頁
     // =========================================================================
     function renderCurrencyTab() {
       const cur = appState.currency;
@@ -2728,7 +2723,7 @@
               <div class="inline-flex items-center gap-1 bg-[#F7F1EA] px-2 py-1 rounded-xl border border-[#D8C2AA] shrink-0 whitespace-nowrap">
                 <span class="text-[10px] font-mono text-[#7A5E4A] font-bold">1 JPY =</span>
                 <input type="number" step="0.0001" min="0.0001" value="${escapeHtml(cur.rateJpyToHkd)}"
-                  oninput="appState.currency.rateJpyToHkd = this.value; saveState(); renderApp();"
+                  oninput="appState.currency.rateJpyToHkd = this.value; saveState({ scope: 'trip' }); renderApp();"
                   class="w-12 bg-transparent font-mono font-bold text-[11px] text-[#3A2B22] text-right focus:outline-none" />
                 <span class="text-[10px] font-mono font-bold text-[#7A5234]">HKD</span>
               </div>
@@ -2737,7 +2732,7 @@
             <div class="rounded-2xl bg-[#F7F1EA] border border-[#E4D5C5] p-3.5 space-y-2">
               <label class="block font-bold text-[#5C4033]">輸入日圓 (¥ JPY) 換算港幣</label>
               <input type="number" inputmode="decimal" value="${escapeHtml(cur.jpyInput)}"
-                oninput="appState.currency.jpyInput = this.value; saveState(); renderApp();"
+                oninput="appState.currency.jpyInput = this.value; saveState({ scope: 'trip' }); renderApp();"
                 placeholder="輸入日圓金額"
                 class="w-full px-3 py-2 rounded-xl bg-[#FCFBF9] border border-[#D8C2AA] font-mono text-sm font-bold text-[#3A2B22]" />
               <div class="flex items-center justify-between pt-1">
@@ -2749,7 +2744,7 @@
             <div class="rounded-2xl bg-[#FCFBF9] border border-dashed border-[#D8C2AA] p-3.5 space-y-2">
               <label class="block font-bold text-[#5C4033]">反推：輸入港幣 (HK$) 換算日圓</label>
               <input type="number" inputmode="decimal" value="${escapeHtml(cur.hkdInput)}"
-                oninput="appState.currency.hkdInput = this.value; saveState(); renderApp();"
+                oninput="appState.currency.hkdInput = this.value; saveState({ scope: 'trip' }); renderApp();"
                 placeholder="輸入港幣金額（選填）"
                 class="w-full px-3 py-2 rounded-xl bg-[#F7F1EA] border border-[#D8C2AA] font-mono text-sm font-bold text-[#3A2B22]" />
               <div class="flex items-center justify-between pt-1">
@@ -2763,7 +2758,7 @@
     }
 
     // =========================================================================
-    // 5. 日文卡分頁：手帳虛線邊框卡片 + 可收合新增表單 + 放大給店員看
+    // 6. 日文卡分頁
     // =========================================================================
     function renderJpCardsTab() {
       const jp = appState.jpcards;
@@ -2782,17 +2777,17 @@
         <section class="rounded-3xl bg-[#FCFBF9] border-2 border-dashed border-[#CBB299] p-4 shadow-2xs space-y-2 text-xs">
           <div class="flex items-center justify-between">
             <span class="font-bold text-[#5C4033]">新增日文卡</span>
-            <button type="button" onclick="appState.jpcards.addExpanded = false; saveState(); renderApp();"
+            <button type="button" onclick="appState.jpcards.addExpanded = false; saveState({ scope: 'trip' }); renderApp();"
               class="text-[11px] text-[#8A6D57] hover:text-[#3A2B22] font-bold">
               收合 ✕
             </button>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <input type="text" value="${escapeHtml(jp.newZh)}"
-              oninput="appState.jpcards.newZh = this.value; saveState();"
+              oninput="appState.jpcards.newZh = this.value; saveState({ scope: 'trip' });"
               placeholder="中文意思（例：可以刷卡嗎？）"
               class="px-3 py-2 rounded-xl bg-[#F7F1EA] border border-[#D8C2AA] text-[#3A2B22]" />
-            <select onchange="appState.jpcards.newCategory = this.value; saveState();"
+            <select onchange="appState.jpcards.newCategory = this.value; saveState({ scope: 'trip' });"
               class="px-3 py-2 rounded-xl bg-[#F7F1EA] border border-[#D8C2AA] text-[#3A2B22]">
               ${jp.categories.map(c => `
                 <option value="${escapeHtml(c)}" ${c === currentNewCat ? 'selected' : ''}>${escapeHtml(c)}</option>
@@ -2800,16 +2795,16 @@
             </select>
           </div>
           <input type="text" value="${escapeHtml(jp.newJp)}"
-            oninput="appState.jpcards.newJp = this.value; saveState();"
+            oninput="appState.jpcards.newJp = this.value; saveState({ scope: 'trip' });"
             placeholder="日文句子（例：クレジットカードは使えますか？）"
             class="w-full px-3 py-2 rounded-xl bg-[#F7F1EA] border border-[#D8C2AA] text-[#3A2B22]" />
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <input type="text" value="${escapeHtml(jp.newReading)}"
-              oninput="appState.jpcards.newReading = this.value; saveState();"
+              oninput="appState.jpcards.newReading = this.value; saveState({ scope: 'trip' });"
               placeholder="讀音提示（選填）"
               class="px-3 py-2 rounded-xl bg-[#F7F1EA] border border-[#D8C2AA] text-[#3A2B22] font-mono" />
             <input type="text" value="${escapeHtml(jp.newNote)}"
-              oninput="appState.jpcards.newNote = this.value; saveState();"
+              oninput="appState.jpcards.newNote = this.value; saveState({ scope: 'trip' });"
               placeholder="使用情境備註（選填）"
               class="px-3 py-2 rounded-xl bg-[#F7F1EA] border border-[#D8C2AA] text-[#3A2B22]" />
           </div>
@@ -2821,7 +2816,7 @@
           </div>
         </section>
       ` : `
-        <button type="button" onclick="appState.jpcards.addExpanded = true; saveState(); renderApp();"
+        <button type="button" onclick="appState.jpcards.addExpanded = true; saveState({ scope: 'trip' }); renderApp();"
           class="w-full py-2.5 px-4 rounded-2xl bg-[#FCFBF9] hover:bg-[#FFFDFB] border-2 border-dashed border-[#CBB299] text-[#5C4033] text-xs font-bold shadow-2xs transition flex items-center justify-center gap-1.5">
           <span>＋</span>
           <span>新增日文卡</span>
@@ -2898,7 +2893,7 @@
 
     function setJpCategory(cat) {
       appState.jpcards.activeCategory = cat;
-      saveState();
+      saveState({ scope: 'trip' });
       renderApp();
     }
 
@@ -2926,7 +2921,7 @@
       jp.newJp = '';
       jp.newReading = '';
       jp.newNote = '';
-      saveState();
+      saveState({ scope: 'trip' });
       renderApp();
       showToast('已新增日文卡');
     }
@@ -2946,7 +2941,7 @@
       if (!appState.jpcards.categories.includes(val)) {
         appState.jpcards.categories.push(val);
         appState.jpcards.newCategory = val;
-        saveState();
+        saveState({ scope: 'trip' });
       }
       closeJpCategoryModal();
       renderApp();
@@ -2967,23 +2962,51 @@
       document.getElementById('jp-show-modal').classList.add('hidden');
     }
 
-    // =========================================================================
-    // 初始化 (Initialization)
-    // =========================================================================
-    window.addEventListener('DOMContentLoaded', () => {
+    // Keep window.appState synchronized whenever renderApp runs
+    function renderApp() {
+      if (window.appState && window.appState !== appState) {
+        appState = window.appState;
+      } else {
+        window.appState = appState;
+      }
+
+      const container = document.getElementById('main-content');
+      if (!container) return;
+
+      if (appState.activeTab === 'schedule') {
+        container.innerHTML = renderScheduleTab();
+      } else if (appState.activeTab === 'metro') {
+        container.innerHTML = renderMetroTab();
+      } else if (appState.activeTab === 'shopping') {
+        container.innerHTML = renderShoppingTab();
+      } else if (appState.activeTab === 'settle') {
+        container.innerHTML = renderSettleTab();
+      } else if (appState.activeTab === 'currency') {
+        container.innerHTML = renderCurrencyTab();
+      } else if (appState.activeTab === 'jpcards') {
+        container.innerHTML = renderJpCardsTab();
+      }
+
+      updateTabsUI();
+    }
+    window.renderApp = renderApp;
+
+    function bootMainApp() {
+      window.appState = appState;
       updateTabsUI();
       renderApp();
-      if (typeof window.startCloudSync === 'function') {
-        window.startCloudSync();
-      }
-    });
+    }
+
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', bootMainApp, { once: true });
+    } else {
+      bootMainApp();
+    }
   </script>
 
+  <!-- 雲端同步模組（等待 window.appState、window.renderApp、window.saveState 就緒後再訂閱） -->
   <script type="module">
-    // =========================================================================
-    // 雲端同步模組 (Cloud Sync for Trip Changes & Shared Shopping List)
-    // =========================================================================
-    import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
     import {
       getAuth,
       signInAnonymously,
@@ -3009,9 +3032,7 @@
     let isApplyingCloudUpdate = false;
     let pushTripTimer = null;
     let pushShoppingTimer = null;
-    let lastBadgeText = '尚未連線';
-    let lastBadgeMode = 'idle';
-    let hasStartedSync = false;
+    let cloudInitStarted = false;
 
     function getUrlRoomParam() {
       try {
@@ -3067,8 +3088,6 @@
     }
 
     function updateSyncBadgeUI(text, mode = 'idle') {
-      lastBadgeText = text;
-      lastBadgeMode = mode;
       const badge = document.getElementById('cloud-sync-status-badge');
       const headerPill = document.getElementById('header-sync-pill');
       if (badge) {
@@ -3084,10 +3103,6 @@
       }
     }
 
-    window.refreshCloudSyncUI = function () {
-      updateSyncBadgeUI(lastBadgeText, lastBadgeMode);
-    };
-
     function getShareRoomUrl() {
       try {
         const url = new URL(window.location.href);
@@ -3098,23 +3113,35 @@
       }
     }
 
+    function getFallbackShopState() {
+      return {
+        activeList: 'shared',
+        activeCategory: '全部',
+        categories: ['藥妝', '零食', '扭蛋周邊', '手信', '其他'],
+        items: []
+      };
+    }
+
     function extractTripSnapshot(state) {
-      const s = state || createDefaultState();
+      const s = state || {};
       return {
         tripTitle: s.tripTitle || '人嚟，打五十大阪',
-        coverPhoto: s.coverPhoto || DEFAULT_COVER_PHOTO,
-        metroMap: s.metroMap || { image: DEFAULT_METRO_MAP, note: '' },
+        coverPhoto: s.coverPhoto || 'DEFAULT_TSUTENKAKU_SVG',
+        metroMap: s.metroMap || { image: 'DEFAULT_METRO_SVG', note: '' },
         days: s.days || [],
-        settle: s.settle || { settleUrl: SETTLE_UP_URL },
+        settle: s.settle || { settleUrl: 'https://join.settleup.app/ndJWNB5tz1dpX4RfZkgo' },
         currency: s.currency || { jpyInput: '5000', hkdInput: '', rateJpyToHkd: '0.052' },
-        jpcards: s.jpcards || createDefaultState().jpcards,
+        jpcards: s.jpcards || {
+          activeCategory: '全部',
+          categories: ['購物免稅', '餐廳點餐', '交通問路'],
+          cards: []
+        },
         updatedAt: Date.now()
       };
     }
 
     function extractShoppingSnapshot(state) {
-      const s = state || createDefaultState();
-      const shop = s.shopping || createDefaultState().shopping;
+      const shop = (state && state.shopping) ? state.shopping : getFallbackShopState();
       return {
         activeList: shop.activeList || 'shared',
         activeCategory: shop.activeCategory || '全部',
@@ -3135,23 +3162,21 @@
     }
 
     async function writeTripToCloud() {
-      if (!cloudDb || !cloudUser || isApplyingCloudUpdate) return;
+      if (!cloudDb || !cloudUser || isApplyingCloudUpdate || !window.appState) return;
       try {
         await setDoc(getTripDocRef(), extractTripSnapshot(window.appState), { merge: true });
         updateSyncBadgeUI(`已同步 · ${currentRoomId}`, 'live');
       } catch (err) {
-        console.error('writeTripToCloud error:', err);
         updateSyncBadgeUI('同步失敗，請檢查權限', 'warn');
       }
     }
 
     async function writeShoppingToCloud() {
-      if (!cloudDb || !cloudUser || isApplyingCloudUpdate) return;
+      if (!cloudDb || !cloudUser || isApplyingCloudUpdate || !window.appState) return;
       try {
         await setDoc(getShoppingDocRef(), extractShoppingSnapshot(window.appState), { merge: true });
         updateSyncBadgeUI(`購物已同步 · ${currentRoomId}`, 'live');
       } catch (err) {
-        console.error('writeShoppingToCloud error:', err);
         updateSyncBadgeUI('購物同步失敗', 'warn');
       }
     }
@@ -3168,16 +3193,55 @@
       }
     };
 
+    // Exposed immediately on module evaluation
     window.pushFullStateToCloudNow = async function () {
+      if (!window.appState) {
+        if (typeof showToast === 'function') showToast('應用程式尚未準備好，請稍候');
+        return;
+      }
       if (!cloudDb || !cloudUser) {
-        showToast('請先設定雲端資料庫');
+        if (typeof showToast === 'function') {
+          showToast('尚未設定雲端資料庫，請先於「☁️ 同步設定」貼上 Firebase JSON');
+        }
         return;
       }
       await Promise.all([writeTripToCloud(), writeShoppingToCloud()]);
-      showToast('已將目前內容同步至雲端');
+      if (typeof showToast === 'function') showToast('已將目前內容同步至雲端');
     };
 
+    // Wait until window.appState, window.renderApp, and window.saveState are available
+    function whenAppReady(callback) {
+      if (
+        typeof window.appState === 'object' &&
+        window.appState !== null &&
+        typeof window.renderApp === 'function' &&
+        typeof window.saveState === 'function'
+      ) {
+        callback();
+        return;
+      }
+
+      const checkReady = () => {
+        if (
+          typeof window.appState === 'object' &&
+          window.appState !== null &&
+          typeof window.renderApp === 'function' &&
+          typeof window.saveState === 'function'
+        ) {
+          window.removeEventListener('DOMContentLoaded', checkReady);
+          clearInterval(pollId);
+          callback();
+        }
+      };
+
+      window.addEventListener('DOMContentLoaded', checkReady, { once: true });
+      const pollId = setInterval(checkReady, 30);
+      setTimeout(() => clearInterval(pollId), 10000);
+    }
+
     function subscribeRoomListeners() {
+      if (!window.appState || typeof window.renderApp !== 'function') return;
+
       if (unsubscribeTripDoc) {
         unsubscribeTripDoc();
         unsubscribeTripDoc = null;
@@ -3200,7 +3264,7 @@
               return;
             }
             const data = snap.data();
-            if (!data) return;
+            if (!data || !window.appState) return;
             isApplyingCloudUpdate = true;
             if (Array.isArray(data.days) && data.days.length) {
               window.appState.days = data.days;
@@ -3233,17 +3297,18 @@
                 cards: data.jpcards.cards
               };
             }
-            saveState({ skipCloud: true });
-            renderApp();
+            if (typeof window.saveState === 'function') {
+              window.saveState({ skipCloud: true });
+            }
+            if (typeof window.renderApp === 'function') {
+              window.renderApp();
+            }
             updateSyncBadgeUI(`即時同步中 · ${currentRoomId}`, 'live');
-          } catch (err) {
-            console.error('trip snapshot error:', err);
           } finally {
             isApplyingCloudUpdate = false;
           }
         },
-        (err) => {
-          console.error('trip listener error:', err);
+        () => {
           updateSyncBadgeUI('雲端讀取受限，請檢查規則', 'warn');
         }
       );
@@ -3257,8 +3322,9 @@
               return;
             }
             const data = snap.data();
-            if (!data) return;
+            if (!data || !window.appState) return;
             isApplyingCloudUpdate = true;
+            window.appState.shopping = window.appState.shopping || getFallbackShopState();
             if (Array.isArray(data.categories) && data.categories.length) {
               window.appState.shopping.categories = data.categories;
             }
@@ -3271,17 +3337,18 @@
             if (data.activeCategory) {
               window.appState.shopping.activeCategory = data.activeCategory;
             }
-            saveState({ skipCloud: true });
-            renderApp();
+            if (typeof window.saveState === 'function') {
+              window.saveState({ skipCloud: true });
+            }
+            if (typeof window.renderApp === 'function') {
+              window.renderApp();
+            }
             updateSyncBadgeUI(`購物即時同步中 · ${currentRoomId}`, 'live');
-          } catch (err) {
-            console.error('shopping snapshot error:', err);
           } finally {
             isApplyingCloudUpdate = false;
           }
         },
-        (err) => {
-          console.error('shopping listener error:', err);
+        () => {
           updateSyncBadgeUI('購物同步連線異常', 'warn');
         }
       );
@@ -3299,7 +3366,7 @@
 
       try {
         updateSyncBadgeUI('正在連線雲端...', 'idle');
-        const app = getApps().length ? getApp() : initializeApp(fbConfig);
+        const app = initializeApp(fbConfig);
         const auth = getAuth(app);
         cloudDb = getFirestore(app);
 
@@ -3318,16 +3385,9 @@
         subscribeRoomListeners();
         updateSyncBadgeUI(`已連線 · ${currentRoomId}`, 'live');
       } catch (err) {
-        console.error('initCloudSync error:', err);
         updateSyncBadgeUI('雲端連線失敗', 'warn');
       }
     }
-
-    window.startCloudSync = function () {
-      if (hasStartedSync) return;
-      hasStartedSync = true;
-      initCloudSync();
-    };
 
     window.openCloudSyncModal = function () {
       const roomInput = document.getElementById('cloud-room-id-input');
@@ -3341,7 +3401,6 @@
           cfgInput.value = localStorage.getItem(FB_CONFIG_STORAGE_KEY) || '';
         } catch (e) {}
       }
-      updateSyncBadgeUI(lastBadgeText, lastBadgeMode);
       document.getElementById('cloud-sync-modal').classList.remove('hidden');
     };
 
@@ -3353,7 +3412,7 @@
       const input = document.getElementById('cloud-room-id-input');
       const raw = (input?.value || '').trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40);
       if (!raw) {
-        showToast('請輸入有效的房號（英數字或 - _）');
+        if (typeof showToast === 'function') showToast('請輸入有效的房號（英數字或 - _）');
         return;
       }
       currentRoomId = raw;
@@ -3371,8 +3430,10 @@
         subscribeRoomListeners();
         await Promise.all([writeTripToCloud(), writeShoppingToCloud()]);
       }
-      renderApp();
-      showToast(`已切換至同步房號：${currentRoomId}`);
+      if (typeof window.renderApp === 'function') {
+        window.renderApp();
+      }
+      if (typeof showToast === 'function') showToast(`已切換至同步房號：${currentRoomId}`);
     };
 
     window.copyCloudShareLink = function () {
@@ -3386,9 +3447,9 @@
       helper.select();
       try {
         document.execCommand('copy');
-        showToast('已複製朋友同步連結');
+        if (typeof showToast === 'function') showToast('已複製朋友同步連結');
       } catch (err) {
-        showToast('複製失敗，請手動複製');
+        if (typeof showToast === 'function') showToast('複製失敗，請手動複製');
       } finally {
         document.body.removeChild(helper);
       }
@@ -3397,31 +3458,34 @@
     window.saveFirebaseConfigFromModal = async function () {
       const raw = (document.getElementById('cloud-firebase-config-input')?.value || '').trim();
       if (!raw) {
-        showToast('請先貼上 Firebase Config JSON');
+        if (typeof showToast === 'function') showToast('請先貼上 Firebase Config JSON');
         return;
       }
       try {
         const parsed = JSON.parse(raw);
         if (!parsed.apiKey || !parsed.projectId) {
-          showToast('JSON 需包含 apiKey 與 projectId');
+          if (typeof showToast === 'function') showToast('JSON 需包含 apiKey 與 projectId');
           return;
         }
         localStorage.setItem(FB_CONFIG_STORAGE_KEY, JSON.stringify(parsed));
-        hasStartedSync = true;
         await initCloudSync();
         if (cloudDb && cloudUser) {
           await Promise.all([writeTripToCloud(), writeShoppingToCloud()]);
-          renderApp();
-          showToast('雲端設定已儲存並開始同步');
+          if (typeof window.renderApp === 'function') {
+            window.renderApp();
+          }
+          if (typeof showToast === 'function') showToast('雲端設定已儲存並開始同步');
         }
       } catch (err) {
-        showToast('JSON 格式不正確，請重新檢查');
+        if (typeof showToast === 'function') showToast('JSON 格式不正確，請重新檢查');
       }
     };
 
-    if (document.readyState !== 'loading') {
-      window.startCloudSync();
-    }
+    whenAppReady(() => {
+      if (cloudInitStarted) return;
+      cloudInitStarted = true;
+      initCloudSync();
+    });
   </script>
 </body>
 </html>
