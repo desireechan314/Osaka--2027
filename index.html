@@ -1,0 +1,3163 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>人嚟，打五十大阪 (1/3 – 1/9) 日系手帳 App</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Courier+Prime:wght@400;700&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+            serif: ['Noto Serif TC', 'serif'],
+            mono: ['Courier Prime', 'monospace'],
+            script: ['Caveat', 'cursive']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    .mocha-paper-bg {
+      background-color: #F5EFE8;
+      background-image:
+        radial-gradient(rgba(111, 78, 55, 0.045) 1px, transparent 0),
+        linear-gradient(to right, rgba(168, 138, 112, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(168, 138, 112, 0.06) 1px, transparent 1px);
+      background-size: 20px 20px, 24px 24px, 24px 24px;
+    }
+
+    .scrapbook-board-outer {
+      position: relative;
+      padding: 6px;
+      border-radius: 24px;
+      background: linear-gradient(145deg, #B98E68, #8E6543);
+      border: 1.5px solid #6E4B2E;
+      box-shadow:
+        0 8px 18px -10px rgba(45, 31, 20, 0.36),
+        inset 0 1px 1px rgba(255, 245, 232, 0.55);
+    }
+
+    .scrapbook-board-inner {
+      position: relative;
+      border-radius: 19px;
+      background-color: #FAF4EA;
+      background-image:
+        linear-gradient(to right, rgba(166, 132, 102, 0.13) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(166, 132, 102, 0.13) 1px, transparent 1px);
+      background-size: 16px 16px;
+      border: 1.5px dashed rgba(120, 86, 56, 0.45);
+      box-shadow: inset 0 1px 4px rgba(84, 58, 36, 0.12);
+    }
+
+    .washi-tape {
+      position: absolute;
+      height: 11px;
+      border-radius: 2px;
+      box-shadow: 0 1px 2px rgba(58, 43, 34, 0.16);
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .washi-tape-top-left {
+      width: 46px;
+      top: -4px;
+      left: 12px;
+      transform: rotate(-16deg);
+      background: repeating-linear-gradient(
+        45deg,
+        rgba(235, 168, 162, 0.85) 0px,
+        rgba(235, 168, 162, 0.85) 5px,
+        rgba(255, 250, 242, 0.85) 5px,
+        rgba(255, 250, 242, 0.85) 10px
+      );
+    }
+
+    .washi-tape-top-right {
+      width: 44px;
+      top: -4px;
+      right: 12px;
+      transform: rotate(15deg);
+      background: repeating-linear-gradient(
+        -45deg,
+        rgba(143, 184, 168, 0.85) 0px,
+        rgba(143, 184, 168, 0.85) 5px,
+        rgba(255, 250, 242, 0.85) 5px,
+        rgba(255, 250, 242, 0.85) 10px
+      );
+    }
+
+    .polaroid-card {
+      background-color: #FFFDF9;
+      padding: 4px 4px 14px 4px;
+      border-radius: 8px;
+      border: 1px solid #D5C1AB;
+      box-shadow:
+        0 4px 10px -3px rgba(58, 43, 34, 0.24),
+        0 1.5px 0 #DFC9B1;
+      transform: rotate(-2deg);
+    }
+
+    .osaka-red-stamp {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1px 5px;
+      border: 1px solid rgba(178, 58, 45, 0.72);
+      border-radius: 4px;
+      color: #A83528;
+      background-color: rgba(214, 78, 62, 0.06);
+      transform: rotate(-3deg);
+      line-height: 1.1;
+    }
+
+    @keyframes sheetIn {
+      from { transform: translateY(16px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-sheet { animation: sheetIn 0.2s ease-out forwards; }
+
+    input, textarea, select {
+      font-size: 16px !important;
+      touch-action: manipulation;
+    }
+  </style>
+</head>
+<body class="mocha-paper-bg min-h-screen text-[#3A2B22] antialiased pb-24">
+
+  <main id="main-content" class="max-w-xl mx-auto px-3 pt-3 space-y-3"></main>
+
+  <!-- 底部七大分頁導覽列 -->
+  <nav class="fixed bottom-0 left-0 right-0 z-30 bg-[#FCFBF9]/95 backdrop-blur-md border-t border-[#E1D2C2]">
+    <div class="max-w-xl mx-auto px-1 py-2 grid grid-cols-7 gap-0.5">
+      <button type="button" onclick="switchTab('schedule')" data-tab="schedule"
+        class="nav-tab-btn py-2 px-0.5 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold transition">
+        <span class="tab-bubble w-7 h-7 rounded-xl flex items-center justify-center text-sm transition">🗓️</span>
+        <span>行程</span>
+      </button>
+      <button type="button" onclick="switchTab('metro')" data-tab="metro"
+        class="nav-tab-btn py-2 px-0.5 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold transition">
+        <span class="tab-bubble w-7 h-7 rounded-xl flex items-center justify-center text-sm transition">🚇</span>
+        <span>地鐵路線</span>
+      </button>
+      <button type="button" onclick="switchTab('shopping')" data-tab="shopping"
+        class="nav-tab-btn py-2 px-0.5 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold transition">
+        <span class="tab-bubble w-7 h-7 rounded-xl flex items-center justify-center text-sm transition">✓</span>
+        <span>購物</span>
+      </button>
+      <button type="button" onclick="switchTab('stats')" data-tab="stats"
+        class="nav-tab-btn py-2 px-0.5 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold transition">
+        <span class="tab-bubble w-7 h-7 rounded-xl flex items-center justify-center text-sm transition">📊</span>
+        <span>支出統計</span>
+      </button>
+      <button type="button" onclick="switchTab('settle')" data-tab="settle"
+        class="nav-tab-btn py-2 px-0.5 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold transition">
+        <span class="tab-bubble w-7 h-7 rounded-xl flex items-center justify-center text-sm transition">⇄</span>
+        <span>記帳</span>
+      </button>
+      <button type="button" onclick="switchTab('currency')" data-tab="currency"
+        class="nav-tab-btn py-2 px-0.5 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold transition">
+        <span class="tab-bubble w-7 h-7 rounded-xl flex items-center justify-center text-sm transition">¥</span>
+        <span>轉匯率</span>
+      </button>
+      <button type="button" onclick="switchTab('jpcards')" data-tab="jpcards"
+        class="nav-tab-btn py-2 px-0.5 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold transition">
+        <span class="tab-bubble w-7 h-7 rounded-xl flex items-center justify-center text-sm transition">あ</span>
+        <span>日文卡</span>
+      </button>
+    </div>
+  </nav>
+
+  <input type="file" id="cover-photo-file-input" accept="image/*" onchange="handleCoverPhotoUpload(event)" class="hidden" />
+  <input type="file" id="metro-map-file-input" accept="image/*" onchange="handleMetroMapUpload(event)" class="hidden" />
+
+  <!-- 彈窗 0：封面照片編輯 Modal -->
+  <div id="cover-photo-modal"
+    class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-3"
+    onclick="if(event.target.id==='cover-photo-modal') closeCoverPhotoModal()">
+    <div class="w-full max-w-md rounded-3xl bg-[#FCFBF9] border border-[#DCC6AE] p-4 sm:p-5 shadow-2xl animate-sheet space-y-3 text-xs"
+      onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between border-b border-dashed border-[#DFCBB5] pb-2">
+        <h3 class="font-serif text-base font-bold text-[#3A2B22]">編輯封面照片</h3>
+        <button type="button" onclick="closeCoverPhotoModal()"
+          class="w-8 h-8 rounded-full bg-[#F4ECE3] border border-[#D8C2AA] font-bold flex items-center justify-center">✕</button>
+      </div>
+      <div class="rounded-2xl bg-[#F7F1EA] border border-[#E4D5C5] p-3 flex items-center gap-3">
+        <div id="cover-modal-preview-box" class="w-20 h-20 rounded-2xl border border-[#D8C2AA] overflow-hidden shrink-0 bg-[#EFE3D5] flex items-center justify-center"></div>
+        <div class="space-y-1.5 flex-1 min-w-0">
+          <div class="font-bold text-[#3A2B22]">人嚟，打五十大阪</div>
+          <p class="text-[11px] text-[#7A5E4A] leading-relaxed">
+            可從裝置選擇照片，或貼上圖片網址；也可隨時還原預設大阪通天閣拍立得插畫。
+          </p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" onclick="triggerCoverFilePicker()"
+          class="px-3.5 py-2 rounded-xl bg-[#6F4E37] hover:bg-[#593E2B] text-white font-bold transition">📷 從裝置選照片</button>
+        <button type="button" onclick="resetCoverPhotoToDefault()"
+          class="px-3.5 py-2 rounded-xl bg-[#F2EAE1] hover:bg-[#E6D9C9] text-[#5C4033] font-bold transition">還原預設</button>
+      </div>
+      <div>
+        <label class="block font-bold text-[#5C4033] mb-1">或輸入圖片網址</label>
+        <div class="flex items-center gap-2">
+          <input type="url" id="cover-photo-url-input" placeholder="https://..."
+            class="flex-1 px-3 py-2 rounded-xl bg-[#F7F1EA] border border-[#D8C2AA] text-[#3A2B22]" />
+          <button type="button" onclick="applyCoverPhotoUrl()"
+            class="px-3.5 py-2 rounded-xl bg-[#9E4F34] text-white font-bold shrink-0">套用</button>
+        </div>
+      </div>
+      <div class="flex justify-end pt-1">
+        <button type="button" onclick="closeCoverPhotoModal()"
+          class="px-4 py-2 rounded-xl bg-[#F2EAE1] text-[#5C4033] font-bold">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彈窗 1A：行程純檢視 Modal -->
+  <div id="schedule-view-modal"
+    class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-3"
+    onclick="if(event.target.id==='schedule-view-modal') closeScheduleViewModal()">
+    <div class="w-full max-w-md max-h-[86vh] overflow-y-auto rounded-3xl bg-[#FCFBF9] border border-[#DCC6AE] p-4 sm:p-5 shadow-2xl animate-sheet space-y-3 text-xs"
+      onclick="event.stopPropagation()">
+      <div class="flex items-start justify-between gap-2 border-b border-dashed border-[#DFCBB5] pb-2.5">
+        <div>
+          <span id="view-sched-tag" class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EFE5D8] text-[#6F4E37]"></span>
+          <h3 id="view-sched-title" class="font-serif text-base font-bold text-[#3A2B22] mt-1 leading-snug"></h3>
+        </div>
+        <button type="button" onclick="closeScheduleViewModal()"
+          class="w-8 h-8 rounded-full bg-[#F4ECE3] border border-[#D8C2AA] text-xs font-bold flex items-center justify-center shrink-0">✕</button>
+      </div>
+      <div class="space-y-2 rounded-2xl bg-[#F7F1EA] border border-[#E4D5C5] p-3">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[#7A5E4A] font-bold">時間</span>
+          <span id="view-sched-time" class="font-mono font-bold text-[#3A2B22]"></span>
+        </div>
+        <div id="view-sched-closing-row" class="flex items-start justify-between gap-2 pt-1.5 border-t border-dashed border-[#DFCBB5]">
+          <span class="text-[#7A5E4A] font-bold shrink-0">關門時間</span>
+          <span id="view-sched-closing" class="font-bold text-[#8B4D32] text-right"></span>
+        </div>
+        <div id="view-sched-transit-row" class="flex items-start justify-between gap-2 pt-1.5 border-t border-dashed border-[#DFCBB5]">
+          <span class="text-[#7A5E4A] font-bold shrink-0">交通／地址</span>
+          <span id="view-sched-transit" class="text-[#4A3222] text-right"></span>
+        </div>
+      </div>
+      <div id="view-sched-note-box" class="rounded-2xl bg-[#FCFBF9] border border-dashed border-[#D8C2AA] p-3 text-[#5C4033] leading-relaxed"></div>
+      <div class="flex items-center justify-between gap-2 pt-2">
+        <a id="view-sched-gmaps" href="#" target="_blank" rel="noopener noreferrer"
+          class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-[#F3E7DA] hover:bg-[#E7D5C3] text-[#5C4033] font-bold transition">📍 Google 地圖</a>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="switchFromViewToEdit()"
+            class="px-3.5 py-2 rounded-xl bg-[#6F4E37] hover:bg-[#593E2B] text-white font-bold transition">✏️ 編輯行程</button>
+          <button type="button" onclick="closeScheduleViewModal()"
+            class="px-3 py-2 rounded-xl bg-[#F2EAE1] text-[#5C4033] font-bold">關閉</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彈窗 1B：行程新增／編輯 Modal -->
+  <div id="schedule-edit-modal"
+    class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-3"
+    onclick="if(event.target.id==='schedule-edit-modal') closeScheduleEditModal()">
+    <div class="w-full max-w-md max-h-[88vh] overflow-y-auto rounded-3xl bg-[#FCFBF9] border border-[#DCC6AE] p-4 sm:p-5 shadow-2xl animate-sheet space-y-3"
+      onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between gap-2 border-b border-dashed border-[#DFCBB5] pb-2.5">
+        <h3 id="schedule-modal-title" class="font-serif text-base font-bold text-[#3A2B22]">編輯行程</h3>
+        <button type="button" onclick="closeScheduleEditModal()"
+          class="w-8 h-8 rounded-full bg-[#F4ECE3] border border-[#D8C2AA] text-xs font-bold flex items-center justify-center">✕</button>
+      </div>
+      <form id="schedule-form" onsubmit="saveScheduleItem(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="sched-id" />
+        <input type="hidden" id="sched-compact" value="false" />
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-bold text-[#5C4033] mb-1">時間（可留空）</label>
+            <input type="text" id="sched-time" placeholder="例：14:30（可不填）"
+              class="w-full px-3 py-2 rounded-xl bg-[#F7F1EA] border border-[#D8C2AA] text-[#3A2B22] font-mono" />
+          </div>
+          <div>
+            <label class="block font-bold text-[#5C4033] mb-1">類別標籤</label>
+            <input type="text" id="sched-tag" placeholder="例：手信、交通、景點"
+              class="w-full px-3 py-2 rounded-xl bg-[#F7F1EA] border border-[#D8C2AA] text-[#3A2B22]" />
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-[#5C4033] mb-1">行程名稱</label>
+          <input type="text" id="sched-title" required placeholder="輸入景點、餐廳或移動行程"
+            class="w-full px-3 py-2 rounded-xl bg-[#F7F1EA] border border-[#D8C2AA] text-[#3A2B22]" />
+        </div>
+        <div>
+          <label class="block font-bold text-[#5C4033] mb-1">關門時間</label>
+          <input type="text" id="sched-closing" placeholder="例：20:00 關門（無固定關門可留空）"
+            class="w-full px-3 py-2 rounded-xl bg-[#F7F1EA] border border-[#D8C2AA] text-[#3A2B22]" />
+        </div>
+        <div>
+          <label class="block font-bold text-[#5C4033] mb-1">地點／Google 地圖網址或關鍵字</label>
+          <input type="text" id="sched-location" oninput="syncEditModalMapLink()" placeholder="例：https://maps.app.goo.gl/... 或地點名稱"
+            class="w-full px-3 py-2 rounded-xl bg-[#F7F1EA] border border-[#D8C2AA] text-[#3A2B22]" />
+          <div class="mt-1.5 flex justify-end">
+            <a id="sched-gmaps-link" href="#" target="_blank" rel="noopener noreferrer"
+              class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#6F4E37] hover:bg-[#593E2B] text-white font-bold transition">📍 開啟 Google 地圖</a>
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-[#5C4033] mb-1">交通／地址備註</label>
+          <input type="text" id="sched-transit" placeholder="例：御堂筋線難波站步行 4 分鐘"
+            class="w-full px-3 py-2 rounded-xl bg-[#F7F1EA] border border-[#D8C2AA] text-[#3A2B22]" />
+        </div>
+        <div>
+          <label class="block font-bold text-[#5C4033] mb-1">手帳筆記</label>
+          <textarea id="sched-note" rows="3" placeholder="寫下想吃的餐點、預約資訊或小提醒..."
+            class="w-full px-3 py-2 rounded-xl bg-[#F7F1EA] border border-[#D8C2AA] text-[#3A2B22] leading-relaxed"></textarea>
+        </div>
+        <label class="flex items-center gap-2 rounded-2xl bg-[#F7F1EA] border border-[#E4D5C5] px-3 py-2.5 cursor-pointer select-none">
+          <input type="checkbox" id="sched-compact-checkbox"
+            onchange="document.getElementById('sched-compact').value = this.checked ? 'true' : 'false';"
+            class="w-4 h-4 rounded accent-[#6F4E37]" />
+          <span class="text-xs font-bold text-[#3A2B22]">精簡單行顯示</span>
+        </label>
+        <div class="flex items-center justify-between gap-2 pt-2 border-t border-dashed border-[#DFCBB5]">
+          <button type="button" id="sched-delete-btn" onclick="deleteCurrentScheduleItem()"
+            class="px-3 py-2 rounded-xl bg-[#FBECE8] hover:bg-[#F5D8D0] text-[#9E4730] font-bold transition">刪除行程</button>
+          <div class="flex items-center gap-2 ml-auto">
+            <button type="button" onclick="closeScheduleEditModal()"
+              class="px-3.5 py-2 rounded-xl bg-[#F2EAE1] text-[#5C4033] font-bold">取消</button>
+            <button type="submit"
+              class="px-4 py-2 rounded-xl bg-[#6F4E37] hover:bg-[#593E2B] text-white font-bold shadow-xs">儲存</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 彈窗 2：新增購物分類 Modal -->
+  <div id="shop-category-modal"
+    class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-3"
+    onclick="if(event.target.id==='shop-category-modal') closeShopCategoryModal()">
+    <div class="w-full max-w-sm rounded-3xl bg-[#FCFBF9] border border-[#DCC6AE] p-4 sm:p-5 shadow-2xl animate-sheet space-y-3 text-xs"
+      onclick="event.stopPropagation()">
+      <h3 class="font-serif text-base font-bold text-[#3A2B22]">新增購物分類</h3>
+      <input type="text" id="new-shop-cat-input" placeholder="例：衣服、零食、手信、家電"
+        class="w-full px-3 py-2 rounded-xl bg-[#F7F1EA] border border-[#D8C2AA] text-[#3A2B22]" />
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" onclick="closeShopCategoryModal()"
+          class="px-3.5 py-2 rounded-xl bg-[#F2EAE1] text-[#5C4033] font-bold">取消</button>
+        <button type="button" onclick="addShoppingCategory()"
+          class="px-4 py-2 rounded-xl bg-[#9E4F34] text-white font-bold">新增</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彈窗 3：購物項目編輯 Modal -->
+  <div id="shop-item-modal"
+    class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-3"
+    onclick="if(event.target.id==='shop-item-modal') closeShopItemModal()">
+    <div class="w-full max-w-md max-h-[88vh] overflow-y-auto rounded-3xl bg-[#FCFBF9] border border-[#DCC6AE] p-4 sm:p-5 shadow-2xl animate-sheet space-y-3 text-xs"
+      onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between border-b border-dashed border-[#DFCBB5] pb-2">
+        <h3 class="font-serif text-base font-bold text-[#3A2B22]">編輯購物項目</h3>
+        <button type="button" onclick="closeShopItemModal()"
+          class="w-8 h-8 rounded-full bg-[#F4ECE3] border border-[#D8C2AA] font-bold flex items-center justify-center">✕</button>
+      </div>
+      <input type="hidden" id="edit-shop-id" />
+      <div>
+        <label class="block font-bold text-[#5C4033] mb-1">物品名稱</label>
+        <input type="text" id="edit-shop-name"
+          class="w-full px-3 py-2 rounded-xl bg-[#F7F1EA] border border-[#D8C2AA] text-[#3A2B22]" />
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="block font-bold text-[#5C4033] mb-1">所屬名單</label>
+          <select id="edit-shop-owner"
+            class="w-full px-3 py-2 rounded-xl bg-[#F7F1EA] border border-[#D8C2AA] text-[#3A2B22]">
+            <option value="shared">All</option>
+            <option value="Desiree">Desiree</option>
+            <option value="Angeli">Angeli</option>
+            <option value="Linglee">Linglee</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-bold text-[#5C4033] mb-1">分類</label>
+          <select id="edit-shop-cat"
+            class="w-full px-3 py-2 rounded-xl bg-[#F7F1EA] border border-[#D8C2AA] text-[#3A2B22]"></select>
+        </div>
+      </div>
+      <div>
+        <label class="block font-bold text-[#5C4033] mb-1">店鋪／備註</label>
+        <input type="text" id="edit-shop-note"
+          class="w-full px-3 py-2 rounded-xl bg-[#F7F1EA] border border-[#D8C2AA] text-[#3A2B22]" />
+      </div>
+      <div class="space-y-2">
+        <label class="block font-bold text-[#5C4033]">物品照片</label>
+        <div id="edit-shop-photo-preview-wrap" class="hidden">
+          <img id="edit-shop-photo-preview" src="" alt="物品照片預覽" onerror="handleImageError(this)"
+            class="w-28 h-28 object-cover rounded-2xl border border-[#D8C2AA]" />
+        </div>
+        <input type="file" id="edit-shop-file" accept="image/*" onchange="handleEditShopFile(event)"
+          class="w-full text-xs file:mr-2 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:bg-[#9E4F34] file:text-white file:font-bold" />
+        <div class="flex items-center gap-2">
+          <input type="url" id="edit-shop-url" placeholder="或貼上圖片網址"
+            class="flex-1 px-3 py-1.5 rounded-xl bg-[#F7F1EA] border border-[#D8C2AA] text-[#3A2B22]" />
+          <button type="button" onclick="applyEditShopUrl()"
+            class="px-3 py-1.5 rounded-xl bg-[#EFE4D8] text-[#5C4033] font-bold">套用</button>
+          <button type="button" onclick="clearEditShopPhoto()"
+            class="px-3 py-1.5 rounded-xl bg-[#FBECE8] text-[#9E4730] font-bold">移除照片</button>
+        </div>
+      </div>
+      <div class="flex items-center justify-between gap-2 pt-2 border-t border-dashed border-[#DFCBB5]">
+        <button type="button" onclick="deleteShopItemFromModal()"
+          class="px-3 py-2 rounded-xl bg-[#FBECE8] hover:bg-[#F5D8D0] text-[#9E4730] font-bold">刪除</button>
+        <div class="flex items-center gap-2 ml-auto">
+          <button type="button" onclick="closeShopItemModal()"
+            class="px-3.5 py-2 rounded-xl bg-[#F2EAE1] text-[#5C4033] font-bold">取消</button>
+          <button type="button" onclick="saveShopItemFromModal()"
+            class="px-4 py-2 rounded-xl bg-[#9E4F34] text-white font-bold">儲存變更</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彈窗 4：新增日文卡分類 Modal -->
+  <div id="jp-category-modal"
+    class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-3"
+    onclick="if(event.target.id==='jp-category-modal') closeJpCategoryModal()">
+    <div class="w-full max-w-sm rounded-3xl bg-[#FCFBF9] border border-[#DCC6AE] p-4 sm:p-5 shadow-2xl animate-sheet space-y-3 text-xs"
+      onclick="event.stopPropagation()">
+      <h3 class="font-serif text-base font-bold text-[#3A2B22]">新增日文卡分類</h3>
+      <input type="text" id="new-jp-cat-input" placeholder="例：餐廳點餐、免稅退稅、車站問路"
+        class="w-full px-3 py-2 rounded-xl bg-[#F7F1EA] border border-[#D8C2AA] text-[#3A2B22]" />
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" onclick="closeJpCategoryModal()"
+          class="px-3.5 py-2 rounded-xl bg-[#F2EAE1] text-[#5C4033] font-bold">取消</button>
+        <button type="button" onclick="addJpCategory()"
+          class="px-4 py-2 rounded-xl bg-[#5C4033] text-white font-bold">新增</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彈窗 5：放大給店員看的日文卡 Modal -->
+  <div id="jp-show-modal"
+    class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-[2px] flex items-center justify-center p-4"
+    onclick="if(event.target.id==='jp-show-modal') closeJpShowModal()">
+    <div class="w-full max-w-md rounded-3xl border-2 border-dashed border-[#8A6246] bg-[#FFFDF9] p-6 shadow-2xl animate-sheet text-center space-y-4"
+      onclick="event.stopPropagation()">
+      <div class="text-xs font-bold tracking-widest uppercase text-[#8A6246]">SHOW TO STAFF · 請出示給店員看</div>
+      <div id="jp-show-zh" class="text-sm font-bold text-[#5C4033]"></div>
+      <div class="rounded-2xl bg-[#F6EFE6] border border-dashed border-[#BFA387] p-5">
+        <div id="jp-show-jp" class="font-serif text-2xl sm:text-3xl font-bold text-[#2E2118] leading-relaxed"></div>
+        <div id="jp-show-reading" class="text-xs font-mono text-[#7C5F49] mt-2"></div>
+      </div>
+      <div id="jp-show-note" class="text-xs text-[#7C5F49] leading-relaxed"></div>
+      <button type="button" onclick="closeJpShowModal()"
+        class="w-full py-3 rounded-2xl bg-[#5C4033] hover:bg-[#462F24] text-white text-sm font-bold transition">完成出示，關閉</button>
+    </div>
+  </div>
+
+  <!-- 彈窗 7：記帳項目編輯 Modal -->
+  <div id="expense-edit-modal"
+    class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-3"
+    onclick="if(event.target.id==='expense-edit-modal') closeExpenseEditModal()">
+    <div class="w-full max-w-md max-h-[88vh] overflow-y-auto rounded-3xl bg-[#FCFBF9] border border-[#DCC6AE] p-4 sm:p-5 shadow-2xl animate-sheet space-y-3 text-xs"
+      onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between border-b border-dashed border-[#DFCBB5] pb-2">
+        <h3 class="font-serif text-base font-bold text-[#3A2B22]">編輯記帳項目</h3>
+        <button type="button" onclick="closeExpenseEditModal()"
+          class="w-8 h-8 rounded-full bg-[#F4ECE3] border border-[#D8C2AA] font-bold flex items-center justify-center">✕</button>
+      </div>
+      <input type="hidden" id="edit-exp-id" />
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="block font-bold text-[#5C4033] mb-1">日期</label>
+          <button type="button" id="edit-exp-date-btn" onclick="openDateBubble('edit')"
+            class="w-full px-3 py-2 rounded-xl bg-[#F7F1EA] hover:bg-[#EFE3D5] border border-[#D8C2AA] text-[#3A2B22] font-mono font-bold text-left flex items-center justify-between transition">
+            <span id="edit-exp-date-label">3/1/2027</span>
+            <span class="text-[11px] text-[#8A5A2B]">📅</span>
+          </button>
+          <input type="hidden" id="edit-exp-date" value="3/1/2027" />
+        </div>
+        <div>
+          <label class="block font-bold text-[#5C4033] mb-1">分類</label>
+          <select id="edit-exp-category" onchange="handleCategoryChange('edit', this.value)"
+            class="w-full px-3 py-2 rounded-xl bg-[#F7F1EA] border border-[#D8C2AA] text-[#3A2B22]"></select>
+        </div>
+      </div>
+      <div>
+        <label class="block font-bold text-[#5C4033] mb-1">項目名稱</label>
+        <input type="text" id="edit-exp-title"
+          class="w-full px-3 py-2 rounded-xl bg-[#F7F1EA] border border-[#D8C2AA] text-[#3A2B22]" />
+      </div>
+      <div class="grid grid-cols-3 gap-2">
+        <div>
+          <label class="block font-bold text-[#5C4033] mb-1">付款人</label>
+          <select id="edit-exp-paidby"
+            class="w-full px-2.5 py-2 rounded-xl bg-[#F7F1EA] border border-[#D8C2AA] text-[#3A2B22]">
+            <option value="Desiree">Desiree</option>
+            <option value="Angeli">Angeli</option>
+            <option value="Linglee">Linglee</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-bold text-[#5C4033] mb-1">幣別</label>
+          <select id="edit-exp-currency"
+            class="w-full px-2.5 py-2 rounded-xl bg-[#F7F1EA] border border-[#D8C2AA] text-[#3A2B22] font-mono font-bold">
+            <option value="JPY">JPY</option>
+            <option value="HKD">HKD</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-bold text-[#5C4033] mb-1">金額</label>
+          <input type="number" inputmode="decimal" id="edit-exp-amount"
+            class="w-full px-2.5 py-2 rounded-xl bg-[#F7F1EA] border border-[#D8C2AA] text-[#3A2B22] font-mono" />
+        </div>
+      </div>
+      <div>
+        <label class="block font-bold text-[#5C4033] mb-1">此項目匯率（1 JPY = 多少 HKD）</label>
+        <input type="number" step="0.0001" min="0.0001" id="edit-exp-rate"
+          class="w-full px-3 py-2 rounded-xl bg-[#F7F1EA] border border-[#D8C2AA] text-[#3A2B22] font-mono" />
+      </div>
+      <div>
+        <label class="block font-bold text-[#5C4033] mb-1">分攤成員</label>
+        <div id="edit-exp-split-box" class="flex items-center gap-1.5 flex-wrap"></div>
+      </div>
+      <div class="flex items-center justify-between gap-2 pt-2 border-t border-dashed border-[#DFCBB5]">
+        <button type="button" onclick="deleteExpenseFromModal()"
+          class="px-3 py-2 rounded-xl bg-[#FBECE8] hover:bg-[#F5D8D0] text-[#9E4730] font-bold">刪除</button>
+        <div class="flex items-center gap-2 ml-auto">
+          <button type="button" onclick="closeExpenseEditModal()"
+            class="px-3.5 py-2 rounded-xl bg-[#F2EAE1] text-[#5C4033] font-bold">取消</button>
+          <button type="button" onclick="saveExpenseFromModal()"
+            class="px-4 py-2 rounded-xl bg-[#8A5A2B] hover:bg-[#6E461F] text-white font-bold">儲存變更</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彈窗 7B：記帳日期氣泡 -->
+  <div id="date-bubble-modal"
+    class="hidden fixed inset-0 z-[60] bg-black/45 backdrop-blur-[1px] flex items-center justify-center p-4"
+    onclick="if(event.target.id==='date-bubble-modal') closeDateBubble()">
+    <div class="w-full max-w-xs rounded-3xl bg-[#FCFBF9] border-2 border-[#CBB299] p-4 shadow-2xl animate-sheet space-y-3 text-xs"
+      onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between border-b border-dashed border-[#DFCBB5] pb-2">
+        <div>
+          <span class="text-[10px] font-mono font-bold uppercase text-[#8A5A2B]">DATE INPUT</span>
+          <h3 class="font-serif text-sm font-bold text-[#3A2B22]">輸入日期（日 / 月 / 年）</h3>
+        </div>
+        <button type="button" onclick="closeDateBubble()"
+          class="w-7 h-7 rounded-full bg-[#F4ECE3] border border-[#D8C2AA] font-bold flex items-center justify-center">✕</button>
+      </div>
+      <div class="grid grid-cols-3 gap-2">
+        <div>
+          <label class="block font-bold text-[#5C4033] mb-1 text-center">日 (DD)</label>
+          <input type="number" id="date-bubble-day" min="1" max="31" inputmode="numeric"
+            class="w-full px-2 py-2 rounded-xl bg-[#F7F1EA] border border-[#D8C2AA] text-[#3A2B22] font-mono font-bold text-center" />
+        </div>
+        <div>
+          <label class="block font-bold text-[#5C4033] mb-1 text-center">月 (MM)</label>
+          <input type="number" id="date-bubble-month" min="1" max="12" inputmode="numeric"
+            class="w-full px-2 py-2 rounded-xl bg-[#F7F1EA] border border-[#D8C2AA] text-[#3A2B22] font-mono font-bold text-center" />
+        </div>
+        <div>
+          <label class="block font-bold text-[#5C4033] mb-1 text-center">年 (YYYY)</label>
+          <input type="number" id="date-bubble-year" min="2000" max="2099" inputmode="numeric"
+            class="w-full px-2 py-2 rounded-xl bg-[#F7F1EA] border border-[#D8C2AA] text-[#3A2B22] font-mono font-bold text-center" />
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" onclick="closeDateBubble()"
+          class="px-3 py-1.5 rounded-xl bg-[#F2EAE1] text-[#5C4033] font-bold">取消</button>
+        <button type="button" onclick="confirmDateBubble()"
+          class="px-4 py-1.5 rounded-xl bg-[#8A5A2B] hover:bg-[#6E461F] text-white font-bold">套用</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彈窗 7C：新增自訂記帳分類氣泡 -->
+  <div id="custom-category-bubble-modal"
+    class="hidden fixed inset-0 z-[60] bg-black/45 backdrop-blur-[1px] flex items-center justify-center p-4"
+    onclick="if(event.target.id==='custom-category-bubble-modal') cancelCustomCategoryBubble()">
+    <div class="w-full max-w-xs rounded-3xl bg-[#FCFBF9] border-2 border-[#CBB299] p-4 shadow-2xl animate-sheet space-y-3 text-xs"
+      onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between border-b border-dashed border-[#DFCBB5] pb-2">
+        <div>
+          <span class="text-[10px] font-mono font-bold uppercase text-[#8A5A2B]">NEW CATEGORY</span>
+          <h3 class="font-serif text-sm font-bold text-[#3A2B22]">輸入新分類名稱</h3>
+        </div>
+        <button type="button" onclick="cancelCustomCategoryBubble()"
+          class="w-7 h-7 rounded-full bg-[#F4ECE3] border border-[#D8C2AA] font-bold flex items-center justify-center">✕</button>
+      </div>
+      <input type="text" id="custom-category-input" placeholder="例：手信、扭蛋、SIM卡"
+        onkeydown="if(event.key==='Enter'){ event.preventDefault(); confirmCustomCategoryBubble(); }"
+        class="w-full px-3 py-2 rounded-xl bg-[#F7F1EA] border border-[#D8C2AA] text-[#3A2B22]" />
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" onclick="cancelCustomCategoryBubble()"
+          class="px-3 py-1.5 rounded-xl bg-[#F2EAE1] text-[#5C4033] font-bold">取消</button>
+        <button type="button" onclick="confirmCustomCategoryBubble()"
+          class="px-4 py-1.5 rounded-xl bg-[#8A5A2B] hover:bg-[#6E461F] text-white font-bold">加入並選取</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 彈窗 8：放大檢視大阪地鐵路線圖 Modal -->
+  <div id="metro-zoom-modal"
+    class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-[2px] flex items-center justify-center p-3"
+    onclick="if(event.target.id==='metro-zoom-modal') closeMetroZoomModal()">
+    <div class="w-full max-w-2xl max-h-[90vh] overflow-auto rounded-3xl bg-[#FCFBF9] border border-[#DCC6AE] p-4 shadow-2xl animate-sheet space-y-3"
+      onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between gap-2 border-b border-dashed border-[#DFCBB5] pb-2">
+        <h3 class="font-serif text-base font-bold text-[#3A2B22]">大阪地鐵路線圖（放大檢視）</h3>
+        <button type="button" onclick="closeMetroZoomModal()"
+          class="w-8 h-8 rounded-full bg-[#F4ECE3] border border-[#D8C2AA] text-xs font-bold flex items-center justify-center">✕</button>
+      </div>
+      <div id="metro-zoom-content" class="rounded-2xl bg-[#F7F1EA] border border-[#E4D5C5] p-2.5 overflow-auto"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast-banner"
+    class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-[#3A2B22] text-[#FCFBF9] text-xs font-bold shadow-lg whitespace-nowrap pointer-events-none"></div>
+
+  <!-- 彈窗 6：Google Sheet 雲端同步設定 Modal -->
+  <div id="cloud-sync-modal"
+    class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] flex items-end sm:items-center justify-center p-3"
+    onclick="if(event.target.id==='cloud-sync-modal') closeCloudSyncModal()">
+    <div class="w-full max-w-md max-h-[88vh] overflow-y-auto rounded-3xl bg-[#FCFBF9] border border-[#DCC6AE] p-4 sm:p-5 shadow-2xl animate-sheet space-y-3 text-xs"
+      onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between border-b border-dashed border-[#DFCBB5] pb-2">
+        <div>
+          <h3 class="font-serif text-base font-bold text-[#3A2B22]">☁️ Google Sheet 雲端同步</h3>
+          <p class="text-[11px] text-[#7A5E4A] mt-0.5">行程、購物清單、記帳與日文卡自動與 Google Sheet 同步</p>
+        </div>
+        <button type="button" onclick="closeCloudSyncModal()"
+          class="w-8 h-8 rounded-full bg-[#F4ECE3] border border-[#D8C2AA] font-bold flex items-center justify-center">✕</button>
+      </div>
+
+      <div class="rounded-2xl bg-[#F7F1EA] border border-[#E4D5C5] p-3 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-bold text-[#5C4033]">目前同步狀態</span>
+          <span id="cloud-sync-status-badge" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#EFE3D5] text-[#6F4E37]">尚未連線</span>
+        </div>
+        <div class="text-[11px] text-[#6E5543] leading-relaxed">
+          • <strong>自動同步項目</strong>：行程表、購物清單、記帳與分帳（含項目匯率）、日文提示卡、地鐵圖與封面。<br />
+          • 網頁開啟後每 <strong>12 秒</strong>自動讀取最新內容，編輯後會即時寫回 Google Sheet。
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-[#F7F1EA] border border-[#E4D5C5] p-3 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="font-bold text-[#5C4033]">Google Sheet Web App 網址</span>
+          <span class="text-[10px] text-[#7A5E4A]">結尾為 /exec</span>
+        </div>
+        <input type="url" id="cloud-sheet-url-input" placeholder="https://script.google.com/macros/s/.../exec"
+          class="w-full px-3 py-2 rounded-xl bg-[#FCFBF9] border border-[#D8C2AA] text-[#3A2B22] font-mono text-[11px]" />
+        <div class="flex items-center justify-end gap-2">
+          <button type="button" onclick="clearSheetUrlFromModal()"
+            class="px-3 py-1.5 rounded-xl bg-[#F2EAE1] hover:bg-[#E7D8C8] text-[#5C4033] font-bold transition">清除</button>
+          <button type="button" onclick="saveSheetUrlFromModal()"
+            class="px-3.5 py-1.5 rounded-xl bg-[#5C4033] hover:bg-[#462F24] text-white font-bold transition">儲存並連線</button>
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-[#FCFBF9] border border-dashed border-[#D8C2AA] p-3 space-y-2">
+        <div class="font-bold text-[#5C4033]">給朋友的自動連線連結</div>
+        <div id="cloud-share-link-preview" class="font-mono text-[11px] text-[#4A3222] break-all bg-[#F7F1EA] p-2 rounded-xl"></div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="pullFromSheetNow(true)"
+            class="py-2 px-3 rounded-xl bg-[#F3E9DF] hover:bg-[#E7D8C8] text-[#5C4033] font-bold transition">從 Sheet 拉取最新</button>
+          <button type="button" onclick="pushFullStateToCloudNow('all')"
+            class="py-2 px-3 rounded-xl bg-[#F3E9DF] hover:bg-[#E7D8C8] text-[#5C4033] font-bold transition">上傳全部至 Sheet</button>
+        </div>
+        <button type="button" onclick="copyCloudShareLink()"
+          class="w-full py-2 px-3 rounded-xl bg-[#9E4F34] hover:bg-[#823E27] text-white font-bold transition">複製連結給朋友（打開即自動連線）</button>
+      </div>
+
+      <div class="flex justify-end pt-1">
+        <button type="button" onclick="closeCloudSyncModal()"
+          class="px-4 py-2 rounded-xl bg-[#F2EAE1] text-[#5C4033] font-bold">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 主應用程式邏輯 -->
+  <script>
+    const STORAGE_KEY = 'osaka_hitogoi_50_mocha_app_v3';
+    const SHEET_URL_KEY = 'osaka_hitogoi_50_sheet_url_v1';
+    const DEFAULT_COVER_PHOTO = 'DEFAULT_TSUTENKAKU_SVG';
+    const DEFAULT_METRO_MAP = 'DEFAULT_METRO_SVG';
+    const FALLBACK_PHOTO = 'https://placehold.co/600x400/EFE4D8/5C4033?text=Osaka+Trip';
+    const REMOVED_JP_CARD_IDS = new Set(['jp-num-1-10', 'jp-num-tsu-1-10', 'jp-num-large']);
+
+    const TAB_THEMES = {
+      schedule: {
+        bubbleIdle: 'bg-[#F3E9DF] text-[#6F4E37] border border-[#DFCBB7]',
+        bubbleActive: 'bg-[#6F4E37] text-[#FCFBF9] border border-[#5A3E2B] shadow-xs',
+        btnActive: 'bg-[#F7EFE6] text-[#4A3222] border border-[#DFCBB7]',
+        btnIdle: 'text-[#846D5B] hover:bg-[#FAF5EF] border border-transparent'
+      },
+      metro: {
+        bubbleIdle: 'bg-[#F1E8DF] text-[#5E4736] border border-[#D9C6B2]',
+        bubbleActive: 'bg-[#5E4736] text-[#FCFBF9] border border-[#473426] shadow-xs',
+        btnActive: 'bg-[#F6EFE6] text-[#473426] border border-[#D9C6B2]',
+        btnIdle: 'text-[#846D5B] hover:bg-[#FAF5EF] border border-transparent'
+      },
+      shopping: {
+        bubbleIdle: 'bg-[#F6E6DC] text-[#9E4F34] border border-[#E5C6B5]',
+        bubbleActive: 'bg-[#9E4F34] text-[#FFFDF9] border border-[#823E27] shadow-xs',
+        btnActive: 'bg-[#FCF0EA] text-[#7D3A23] border border-[#E5C6B5]',
+        btnIdle: 'text-[#846D5B] hover:bg-[#FAF5EF] border border-transparent'
+      },
+      stats: {
+        bubbleIdle: 'bg-[#EFE7DC] text-[#6E5239] border border-[#D8C5B0]',
+        bubbleActive: 'bg-[#6E5239] text-[#FFFDF9] border border-[#543D29] shadow-xs',
+        btnActive: 'bg-[#F7F1EA] text-[#543D29] border border-[#D8C5B0]',
+        btnIdle: 'text-[#846D5B] hover:bg-[#FAF5EF] border border-transparent'
+      },
+      settle: {
+        bubbleIdle: 'bg-[#F2E6D5] text-[#8A5A2B] border border-[#DEC7A6]',
+        bubbleActive: 'bg-[#8A5A2B] text-[#FFFDF9] border border-[#6E461F] shadow-xs',
+        btnActive: 'bg-[#FAF1E3] text-[#6B431D] border border-[#DEC7A6]',
+        btnIdle: 'text-[#846D5B] hover:bg-[#FAF5EF] border border-transparent'
+      },
+      currency: {
+        bubbleIdle: 'bg-[#F3E8DC] text-[#7A5234] border border-[#DEC6AE]',
+        bubbleActive: 'bg-[#7A5234] text-[#FFFDF9] border border-[#5F3E26] shadow-xs',
+        btnActive: 'bg-[#FAF0E5] text-[#5F3E26] border border-[#DEC6AE]',
+        btnIdle: 'text-[#846D5B] hover:bg-[#FAF5EF] border border-transparent'
+      },
+      jpcards: {
+        bubbleIdle: 'bg-[#EFE3D8] text-[#5C4033] border border-[#D4C0AE]',
+        bubbleActive: 'bg-[#5C4033] text-[#FCFBF9] border border-[#442E24] shadow-xs',
+        btnActive: 'bg-[#F5ECE4] text-[#442E24] border border-[#D4C0AE]',
+        btnIdle: 'text-[#846D5B] hover:bg-[#FAF5EF] border border-transparent'
+      }
+    };
+
+    let viewingScheduleId = null;
+
+    function buildMapUrl(rawLocation, fallbackQuery) {
+      const val = (rawLocation || '').trim();
+      if (/^https?:\/\//i.test(val)) return val;
+      const q = val || fallbackQuery || 'Osaka Japan';
+      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+    }
+
+    function getDefaultTsutenkakuSvg(sizeClass = 'w-full h-full') {
+      return `
+        <svg viewBox="0 0 180 200" class="${sizeClass} block" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#DCEBF5" />
+              <stop offset="65%" stop-color="#F8E7D8" />
+              <stop offset="100%" stop-color="#F6D5BE" />
+            </linearGradient>
+          </defs>
+          <rect width="180" height="200" fill="url(#skyGrad)" />
+          <path d="M0 132 L180 132 L180 200 L0 200 Z" fill="#E8D2BE" />
+          <path d="M0 148 L180 148 L180 200 L0 200 Z" fill="#D5B89E" />
+          <rect x="6" y="88" width="34" height="58" rx="3" fill="#F2C89B" stroke="#7A5234" stroke-width="1.5" />
+          <rect x="140" y="82" width="34" height="64" rx="3" fill="#E3B386" stroke="#7A5234" stroke-width="1.5" />
+          <line x1="90" y1="12" x2="90" y2="42" stroke="#6E4E37" stroke-width="2.2" stroke-linecap="round" />
+          <circle cx="90" cy="12" r="2.5" fill="#C94A38" />
+          <rect x="74" y="42" width="32" height="12" rx="3" fill="#FFFDF9" stroke="#6E4E37" stroke-width="1.6" />
+          <path d="M77 54 L103 54 L112 142 L68 142 Z" fill="#FFFDF9" stroke="#6E4E37" stroke-width="1.8" />
+          <path d="M56 142 L124 142 L134 156 L46 156 Z" fill="#C94A38" stroke="#6E4E37" stroke-width="1.5" />
+          <path d="M0 180 Q45 170 90 180 T180 180 L180 200 L0 200 Z" fill="#F2DEC8" />
+        </svg>
+      `;
+    }
+
+    function getDefaultMetroSvg() {
+      return `
+        <svg viewBox="0 0 640 420" class="w-full h-auto block rounded-xl" xmlns="http://www.w3.org/2000/svg">
+          <rect width="640" height="420" fill="#FAF6F0" />
+          <rect x="14" y="14" width="612" height="392" rx="16" fill="none" stroke="#DFCBB7" stroke-width="2" stroke-dasharray="6 5" />
+          <text x="36" y="44" font-family="Noto Serif TC, serif" font-size="18" font-weight="700" fill="#3A2B22">Osaka Metro 常用路線示意圖</text>
+          <text x="36" y="64" font-family="Inter, sans-serif" font-size="11" fill="#7C5F49">點擊上方「編輯路線圖」可上傳或貼上完整大阪地鐵路線圖</text>
+          <line x1="250" y1="88" x2="250" y2="365" stroke="#D64550" stroke-width="7" stroke-linecap="round" />
+          <line x1="395" y1="95" x2="395" y2="355" stroke="#8E549E" stroke-width="7" stroke-linecap="round" />
+          <line x1="75" y1="225" x2="555" y2="225" stroke="#3C9A5F" stroke-width="7" stroke-linecap="round" />
+          <circle cx="250" cy="128" r="8" fill="#FFFDF9" stroke="#D64550" stroke-width="3" />
+          <text x="266" y="124" font-family="Noto Sans TC, sans-serif" font-size="13" font-weight="700" fill="#3A2B22">梅田 Umeda</text>
+          <circle cx="250" cy="262" r="8" fill="#FFFDF9" stroke="#D64550" stroke-width="3" />
+          <text x="266" y="266" font-family="Noto Sans TC, sans-serif" font-size="13" font-weight="700" fill="#3A2B22">心齋橋 Shinsaibashi</text>
+          <circle cx="250" cy="318" r="9" fill="#FFFDF9" stroke="#D64550" stroke-width="3.5" />
+          <text x="266" y="322" font-family="Noto Sans TC, sans-serif" font-size="13" font-weight="700" fill="#3A2B22">難波 Namba</text>
+        </svg>
+      `;
+    }
+
+    function createDefaultState() {
+      return {
+        tripTitle: '人嚟，打五十大阪',
+        coverPhoto: DEFAULT_COVER_PHOTO,
+        metroMap: { image: DEFAULT_METRO_MAP, note: '' },
+        activeTab: 'schedule',
+        selectedDayIndex: 0,
+        days: [
+          {
+            dayNum: 1, dateLabel: '3/1', weekday: '週日', tempRange: '約 4°C – 11°C',
+            subtitle: '抵達大阪 · 住宿、新世界與 PRESS BUTTER SAND 大阪高島屋',
+            items: [
+              { id: 'd1-flight-depart', time: '06:00 a.m.', closingTime: '', compact: true, tag: '出發', title: '06:00 a.m. HKG T2 出發', location: 'Hong Kong International Airport Terminal 2', transit: '香港國際機場 T2', note: '提早辦理登機與行李托運。', photo: '' },
+              { id: 'd1-flight-hb352', time: '08:05 a.m.', closingTime: '', compact: true, tag: '航班', title: '08:05 a.m. 航班 HB352', location: 'Kansai International Airport Terminal 1', transit: 'HB352 往關西國際機場', note: '飛行途中留意機上廣播與入境申報。', photo: '' },
+              { id: 'd1-arrive-kix', time: '12:35 p.m.', closingTime: '', compact: true, tag: '抵達', title: '12:35 p.m. 抵達 KIX T1', location: 'Kansai International Airport Terminal 1', transit: '關西國際機場 T1', note: '出關後準備前往市區放行李。', photo: '' },
+              { id: 'd1-hotel', time: '住宿', closingTime: '', compact: false, tag: '住宿', title: 'Hotel 住宿（西成區梅南 1-3-10）', location: 'https://maps.app.goo.gl/aamaTU7M55dZ9CJr6', transit: 'JP: 〒557-0033 大阪府大阪市西成区梅南１丁目３−１０', note: '先辦理入住或寄放行李。', photo: '' },
+              { id: 'd1-shinsekai', time: '懷舊街區與小吃', closingTime: '多數店鋪約 20:00–22:30 關門', compact: false, tag: '美食', title: '新世界本通商店街', location: 'https://maps.app.goo.gl/BNm7pMtDUx4UiCmH9', transit: '惠美須町站／動物園前站步行前往', note: '逛懷舊街區與小吃。', photo: '' },
+              { id: 'd1-takashimaya-pbs', time: '手信', closingTime: '20:00 關門', compact: false, tag: '手信', title: 'PRESS BUTTER SAND 大阪高島屋', location: 'https://maps.app.goo.gl/9VjXPmDJC7enZSXn8', transit: '難波大阪高島屋店內', note: '買焦糖奶油夾心餅乾手信。', photo: '' }
+            ]
+          },
+          {
+            dayNum: 2, dateLabel: '4/1', weekday: '週一', tempRange: '約 3°C – 10°C',
+            subtitle: '心齋橋 · 心齋橋 Parco · Book Off · 大丸心齋橋店 · 道頓堀',
+            items: [
+              { id: 'd2-parco', time: '百貨 20:00 關門', closingTime: '20:00 關門', compact: false, tag: '心齋橋', title: '心齋橋 Parco', location: 'https://maps.app.goo.gl/agAtZtUgG64UwXSt6', transit: '御堂筋線心齋橋站直連／步行', note: '百貨物販 20:00 關門，建議先逛這裡。', photo: '' },
+              { id: 'd2-bookoff', time: '22:00 關門', closingTime: '22:00 關門', compact: false, tag: '心齋橋', title: 'Book Off', location: 'https://maps.app.goo.gl/8B443DK2oyLmUgxUA', transit: '心齋橋／南船場一帶步行', note: '營業至 22:00。', photo: '' },
+              { id: 'd2-daimaru', time: '20:00 關門', closingTime: '20:00 關門', compact: false, tag: '若時間許可', title: '大丸心齋橋店 Daimaru Shinsaibashi + B1 美食街', location: 'https://maps.app.goo.gl/cx1RKAsAs1HNj1Z89', transit: '心齋橋站旁', note: '視當日時間決定是否前往，百貨 20:00 關門。', photo: '' },
+              { id: 'd2-dotonbori', time: '夜景、晚餐', closingTime: '餐廳多約 22:00–23:30 關門', compact: false, tag: '晚餐', title: 'Dotonbori 道頓堀', location: 'https://maps.app.goo.gl/PiHHeLLLRtc45MCE7', transit: '難波站／心齋橋站步行前往', note: '看夜景與吃晚餐。', photo: '' }
+            ]
+          },
+          {
+            dayNum: 3, dateLabel: '5/1', weekday: '週二', tempRange: '約 2°C – 9°C',
+            subtitle: 'Kyoto Day Trip · 二年坂三年坂 · 河原町/LOUTRE · 鴨川三角洲 · Desiree 工作坊',
+            items: [
+              { id: 'd3-sannenzaka', time: 'Kyoto 景點', closingTime: '周邊小店多約 18:00–19:00 關門', compact: false, tag: '京都', title: '二年坂（二寧坂）＆ 三年坂（產寧坂）', location: 'Ninen-zaka and Sannen-zaka Kyoto', transit: '京都東山一帶步行前往', note: '京都石階坡道散步。', photo: '' },
+              { id: 'd3-kawaramachi-loutre', time: '當日決定 · 可選', closingTime: 'LOUTRE 19:00 關門', compact: false, tag: '可選', title: '河原町商圈 or LOUTRE水獭咖啡馆（京都店）', location: 'Kawaramachi Kyoto', transit: '京都河原町一帶', note: '當日決定要去河原町商圈或 LOUTRE 水獺咖啡館（京都店）。', photo: '' },
+              { id: 'd3-kamogawa', time: 'Kyoto 散步', closingTime: '戶外河岸全天開放', compact: false, tag: '京都', title: '鴨川三角洲', location: 'Kamogawa Delta Kyoto', transit: '出町柳站附近步行前往', note: '鴨川與高野川匯流處散步休息。', photo: '' },
+              { id: 'd3-desiree-workshop', time: '02:00 p.m. - 5:00 p.m.', closingTime: '17:00 結束', compact: false, tag: 'Desiree 個人行程', title: 'Samurai Replica Workshop (Desiree)', location: '日本、〒606-8204 京都府京都市左京区田中下柳町９−８', transit: '日本、〒606-8204 京都府京都市左京区田中下柳町９−８', note: 'Desiree 個人分開行程。', photo: '' }
+            ]
+          },
+          {
+            dayNum: 4, dateLabel: '6/1', weekday: '週三', tempRange: '約 2°C – 9°C',
+            subtitle: 'Nara Day Trip · 近鐵奈良站 · 奈良公園 · 元興寺 · 奈良町',
+            items: [
+              { id: 'd4-kintetsu-nara', time: 'Nara 交通', closingTime: '', compact: true, tag: '奈良', title: '近鐵奈良站', location: 'https://maps.app.goo.gl/YbZb14o5oZXxVnaWA', transit: '近鐵奈良線前往近鐵奈良站', note: '奈良一日遊起點。', photo: '' },
+              { id: 'd4-nara-park', time: 'Nara 景點', closingTime: '', compact: false, tag: '奈良', title: '奈良公園', location: 'https://maps.app.goo.gl/cKsmfE2Yt6KEzFTR7', transit: '近鐵奈良站步行前往', note: '看小鹿與公園散步。', photo: '' },
+              { id: 'd4-gangoji', time: 'Nara 寺廟', closingTime: '17:00 關門', compact: false, tag: '奈良', title: '元興寺', location: 'Gangoji Temple Nara', transit: '奈良町一帶步行前往', note: '拜觀時間至 17:00。', photo: '' },
+              { id: 'd4-naramachi', time: 'Nara 老街', closingTime: '', compact: false, tag: '奈良', title: '奈良町', location: 'Naramachi Nara', transit: '近鐵奈良站／元興寺周邊步行', note: '逛傳統町家小店。', photo: '' }
+            ]
+          },
+          {
+            dayNum: 5, dateLabel: '7/1', weekday: '週四', tempRange: '約 3°C – 10°C',
+            subtitle: '黑門市場 · 大阪城公園 · Stand Twintail · LOUTRE(可選)',
+            items: [
+              { id: 'd5-kuromon', time: '市場美食', closingTime: '約 17:00–18:00 關門', compact: false, tag: '美食', title: 'Kuromon Market 黑門市場', location: 'https://acesse.one/3lt1s4w', transit: '日本橋站／難波站步行前往', note: '建議中午前後前往。', photo: '' },
+              { id: 'd5-osaka-castle', time: '公園景點', closingTime: '約 17:00–18:00 關門', compact: false, tag: '景點', title: '大阪城公園', location: 'https://maps.app.goo.gl/xdqP1nmoB4XmMAer6', transit: '谷町四丁目站／森之宮站', note: '公園全天開放。', photo: '' },
+              { id: 'd5-stand-twintail', time: '午間', closingTime: '17:00 關門', compact: false, tag: '現金', title: 'Stand Twintail', location: 'https://l1nk.dev/ck1ae8s', transit: '難波／日本橋一帶', note: '平日 11:00–17:00（cash）。', photo: '' },
+              { id: 'd5-loutre-osaka', time: '當日決定 · 可選', closingTime: '19:00 關門', compact: false, tag: '可選', title: 'LOUTRE', location: 'LOUTRE Osaka', transit: '大阪難波／千日前一帶', note: '當日決定是否前往 LOUTRE 大阪店。', photo: '' }
+            ]
+          },
+          {
+            dayNum: 6, dateLabel: '8/1', weekday: '週五', tempRange: '約 3°C – 11°C',
+            subtitle: '中之島圖書館早餐 · 中崎町 · 飯糰店 · 選物與扭蛋店',
+            items: [
+              { id: 'd6-library-breakfast', time: '早餐', closingTime: '20:00 關門', compact: false, tag: '早餐', title: '大阪府立中之島圖書館', location: 'Osaka Prefectural Nakanoshima Library', transit: '淀屋橋站／北濱站步行', note: '早餐行程（時間待定）。', photo: '' },
+              { id: 'd6-nakazaki', time: '中崎町', closingTime: '約 18:00–20:00 關門', compact: false, tag: '街區', title: '中崎町 Nakazaki', location: 'https://maps.app.goo.gl/rK7rCxdWsZiDyqK88', transit: '谷町線中崎町站步行前往', note: '逛中崎町巷弄與小店。', photo: '' },
+              { id: 'd6-gorichan', time: '美食 🍙', closingTime: '約 20:00 關門', compact: false, tag: '飯糰', title: 'Onigiri Gorichan 本店 🍙', location: 'Onigiri Gorichan Nakazaki', transit: '中崎町一帶步行前往', note: '售完即止。', photo: '' },
+              { id: 'd6-only-planet', time: '11 am–6 pm', closingTime: '18:00 關門', compact: true, tag: '選物', title: 'ONLY PLANET', location: 'ONLY PLANET Nakazaki Osaka', transit: '中崎町站步行前往', note: '11 am–6 pm。', photo: '' },
+              { id: 'd6-green-pepe', time: '12–6 pm', closingTime: '18:00 關門', compact: true, tag: '復古', title: 'green pepe', location: 'green pepe Nakazaki Osaka', transit: '中崎町站步行前往', note: '12–6 pm。', photo: '' },
+              { id: 'd6-guignol', time: '12–7 pm', closingTime: '19:00 關門', compact: true, tag: '藝廊', title: 'Guignol', location: 'Guignol Nakazaki Osaka', transit: '中崎町站 2 號出口附近', note: '12–7 pm。', photo: '' },
+              { id: 'd6-yamastore', time: '1–8 pm', closingTime: '20:00 關門', compact: true, tag: '選物', title: 'YAMASTORE', location: 'YAMASTORE Nakazaki Osaka', transit: '中崎町站步行前往', note: '1–8 pm。', photo: '' },
+              { id: 'd6-elemeka', time: '12–5 pm', closingTime: '17:00 關門', compact: true, tag: '機台', title: 'Elemeka Laboratory', location: 'https://maps.app.goo.gl/6ZiBQfCGyvNHn5Te8', transit: '中崎町站步行前往', note: '12–5 pm。', photo: '' },
+              { id: 'd6-gachamori', time: '扭蛋', closingTime: '21:00 關門', compact: true, tag: '茶屋町', title: '扭蛋之森 梅田茶屋町店', location: 'https://maps.app.goo.gl/dCnviQWy4b7u9pt56', transit: '梅田茶屋町一帶', note: '營業至 21:00。', photo: '' },
+              { id: 'd6-cpla', time: '扭蛋', closingTime: '23:00 關門', compact: true, tag: '茶屋町', title: '# C-pla Umeda Chayamachi Store', location: 'https://maps.app.goo.gl/BQYMzNdFdiCKuE5d7', transit: '梅田茶屋町一帶', note: '營業至 23:00。', photo: '' }
+            ]
+          },
+          {
+            dayNum: 7, dateLabel: '9/1', weekday: '週六', tempRange: '約 4°C – 11°C',
+            subtitle: 'Breakfast · Back to HK',
+            items: [
+              { id: 'd7-breakfast', time: '早餐', closingTime: '', compact: true, tag: '早餐', title: 'Breakfast', location: 'Namba Osaka', transit: '住宿或車站周邊', note: '吃完早餐整理好行李前往機場。', photo: '' },
+              { id: 'd7-kix-1130', time: '11:30 a.m.', closingTime: '', compact: true, tag: '機場', title: '11:30 a.m. KIX T1', location: 'https://maps.app.goo.gl/qKYtXP32hqysBTsg7', transit: '前往關西國際機場 T1', note: '辦理登機與出境手續。', photo: '' },
+              { id: 'd7-hb353', time: '01:30 p.m. → 05:15 p.m.', closingTime: '', compact: false, tag: '返程航班', title: '01:30 p.m. HB353 → 05:15 p.m. HKG', location: 'Hong Kong International Airport Terminal 1', transit: 'HB353 ➔ 香港國際機場 T1', note: '返程航班。', photo: '' }
+            ]
+          }
+        ],
+        shopping: {
+          activeList: 'shared',
+          activeCategory: '全部',
+          categories: ['藥妝', '零食', '扭蛋周邊', '手信', '其他'],
+          addExpanded: false,
+          draftName: '', draftCategory: '藥妝', draftNote: '', draftPhoto: '',
+          items: [
+            { id: 's-1', owner: 'shared', category: '手信', name: '大阪限定餅乾手信', note: '難波／機場順路買', photo: '', checked: false },
+            { id: 's-2', owner: 'Desiree', category: '藥妝', name: '眼藥水與護手霜', note: '心齋橋藥妝店', photo: '', checked: false },
+            { id: 's-3', owner: 'Angeli', category: '扭蛋周邊', name: '扭蛋與角色小物', note: '日本橋／心齋橋', photo: '', checked: false },
+            { id: 's-4', owner: 'Linglee', category: '藥妝', name: '日常常備藥品', note: '比價後一次買齊', photo: '', checked: false }
+          ]
+        },
+        expenses: {
+          items: [],
+          customCategories: [],
+          draftTitle: '',
+          draftAmount: '',
+          draftCurrency: 'JPY',
+          draftRate: '',
+          draftPaidBy: 'Desiree',
+          draftCategory: '餐飲',
+          draftDate: '3/1/2027',
+          draftSplitBetween: ['Desiree', 'Angeli', 'Linglee'],
+          draftNote: '',
+          repayDrafts: {}
+        },
+        currency: { jpyInput: '5000', hkdInput: '', rateJpyToHkd: '0.052' },
+        jpcards: {
+          activeCategory: '全部',
+          categories: ['數字數量', '購物免稅', '餐廳點餐', '交通寄放'],
+          addExpanded: false,
+          newZh: '', newJp: '', newReading: '', newCategory: '數字數量', newNote: '',
+          selectedNumber: 2, customNumberInput: '', numberMode: 'all',
+          trainerCount: 2, trainerYen: 1000, trainerUnit: 'tsu',
+          blankSelections: {},
+          cards: []
+        }
+      };
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function handleImageError(imgEl) {
+      if (!imgEl || imgEl.dataset.fallbackApplied) return;
+      imgEl.dataset.fallbackApplied = '1';
+      imgEl.src = FALLBACK_PHOTO;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast-banner');
+      if (!toast) return;
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window.toastTimer);
+      window.toastTimer = setTimeout(() => toast.classList.add('hidden'), 2000);
+    }
+
+    function normalizeExpenseCategoryName(cat) {
+      if (!cat) return '其他';
+      if (cat === '門票') return '門票／體驗';
+      return cat;
+    }
+
+    function loadState() {
+      const fallback = createDefaultState();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return fallback;
+        const parsed = JSON.parse(raw);
+        const rawExpItems = Array.isArray(parsed.expenses?.items) ? parsed.expenses.items : [];
+        const normalizedExpItems = rawExpItems.map(it => ({
+          ...it,
+          category: normalizeExpenseCategoryName(it.category)
+        }));
+        const rawCustomCats = Array.isArray(parsed.expenses?.customCategories) ? parsed.expenses.customCategories : [];
+        const normalizedCustomCats = rawCustomCats
+          .map(c => normalizeExpenseCategoryName(c))
+          .filter(c => c && c !== '其他' && !['餐飲', '交通', '購物', '住宿', '門票／體驗', '還款'].includes(c));
+        return {
+          ...fallback,
+          ...parsed,
+          tripTitle: '人嚟，打五十大阪',
+          coverPhoto: parsed.coverPhoto || DEFAULT_COVER_PHOTO,
+          metroMap: { ...fallback.metroMap, ...(parsed.metroMap || {}), image: parsed.metroMap?.image || DEFAULT_METRO_MAP },
+          days: Array.isArray(parsed.days) && parsed.days.length ? parsed.days : fallback.days,
+          shopping: {
+            ...fallback.shopping,
+            ...(parsed.shopping || {}),
+            activeList: parsed.shopping?.activeList === 'together' ? 'shared' : (parsed.shopping?.activeList || 'shared'),
+            categories: Array.isArray(parsed.shopping?.categories) && parsed.shopping.categories.length ? parsed.shopping.categories : fallback.shopping.categories,
+            items: Array.isArray(parsed.shopping?.items) ? parsed.shopping.items : fallback.shopping.items
+          },
+          expenses: {
+            ...fallback.expenses,
+            ...(parsed.expenses || {}),
+            customCategories: Array.from(new Set(normalizedCustomCats)),
+            draftCategory: normalizeExpenseCategoryName(parsed.expenses?.draftCategory || '餐飲'),
+            draftDate: parsed.expenses?.draftDate || '3/1/2027',
+            items: normalizedExpItems,
+            draftSplitBetween: Array.isArray(parsed.expenses?.draftSplitBetween) && parsed.expenses.draftSplitBetween.length
+              ? parsed.expenses.draftSplitBetween : ['Desiree', 'Angeli', 'Linglee'],
+            repayDrafts: parsed.expenses?.repayDrafts && typeof parsed.expenses.repayDrafts === 'object' ? parsed.expenses.repayDrafts : {}
+          },
+          currency: { ...fallback.currency, ...(parsed.currency || {}) },
+          jpcards: {
+            ...fallback.jpcards,
+            ...(parsed.jpcards || {}),
+            categories: Array.isArray(parsed.jpcards?.categories) && parsed.jpcards.categories.length ? parsed.jpcards.categories : fallback.jpcards.categories,
+            cards: Array.isArray(parsed.jpcards?.cards) ? parsed.jpcards.cards.filter(c => c && !REMOVED_JP_CARD_IDS.has(c.id)) : [],
+            blankSelections: parsed.jpcards?.blankSelections && typeof parsed.jpcards.blankSelections === 'object' ? parsed.jpcards.blankSelections : {}
+          }
+        };
+      } catch (err) {
+        return fallback;
+      }
+    }
+
+    let appState = loadState();
+    window.appState = appState;
+
+    function saveState(options = {}) {
+      window.appState = appState;
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (err) { showToast('資料太大，部分內容未存入本機'); }
+      if (!options.skipCloud && typeof window.scheduleCloudPush === 'function') {
+        window.scheduleCloudPush(options.scope || 'all');
+      }
+    }
+    window.saveState = saveState;
+
+    function compressImageFile(file, maxEdge = 480, quality = 0.7) {
+      return new Promise((resolve, reject) => {
+        if (!file || !file.type.startsWith('image/')) return reject(new Error('請選擇圖片檔案'));
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            let { width, height } = img;
+            if (width > maxEdge || height > maxEdge) {
+              if (width >= height) { height = Math.round((height * maxEdge) / width); width = maxEdge; }
+              else { width = Math.round((width * maxEdge) / height); height = maxEdge; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = width; canvas.height = height;
+            canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.onerror = () => reject(new Error('無法讀取圖片'));
+          img.src = reader.result;
+        };
+        reader.onerror = () => reject(new Error('檔案讀取失敗'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function switchTab(tabKey) {
+      appState.activeTab = tabKey;
+      saveState({ skipCloud: true });
+      updateTabsUI();
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function updateTabsUI() {
+      document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+        const key = btn.getAttribute('data-tab');
+        const theme = TAB_THEMES[key] || TAB_THEMES.schedule;
+        const active = key === appState.activeTab;
+        btn.className = `nav-tab-btn py-2 px-0.5 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold transition ${active ? theme.btnActive : theme.btnIdle}`;
+        const bubble = btn.querySelector('.tab-bubble');
+        if (bubble) bubble.className = `tab-bubble w-7 h-7 rounded-xl flex items-center justify-center text-sm transition ${active ? theme.bubbleActive : theme.bubbleIdle}`;
+      });
+    }
+
+    // Cover Modal
+    function syncCoverModalPreview(src) {
+      const box = document.getElementById('cover-modal-preview-box');
+      if (!box) return;
+      box.innerHTML = (!src || src === DEFAULT_COVER_PHOTO)
+        ? getDefaultTsutenkakuSvg('w-full h-full')
+        : `<img src="${escapeHtml(src)}" alt="封面照片預覽" onerror="handleImageError(this)" class="w-full h-full object-cover" />`;
+    }
+    function openCoverPhotoModal() {
+      const src = appState.coverPhoto || DEFAULT_COVER_PHOTO;
+      syncCoverModalPreview(src);
+      const urlInput = document.getElementById('cover-photo-url-input');
+      if (urlInput) urlInput.value = src.startsWith('http') ? src : '';
+      document.getElementById('cover-photo-modal').classList.remove('hidden');
+    }
+    function closeCoverPhotoModal() { document.getElementById('cover-photo-modal').classList.add('hidden'); }
+    function triggerCoverFilePicker() { const i = document.getElementById('cover-photo-file-input'); if (i) { i.value = ''; i.click(); } }
+    async function handleCoverPhotoUpload(event) {
+      const file = event.target.files?.[0]; if (!file) return;
+      try {
+        appState.coverPhoto = await compressImageFile(file, 640, 0.75);
+        saveState({ scope: 'settings' }); syncCoverModalPreview(appState.coverPhoto); renderApp(); showToast('已更新封面照片');
+      } catch (e) { showToast(e.message || '圖片處理失敗'); }
+    }
+    function applyCoverPhotoUrl() {
+      const url = (document.getElementById('cover-photo-url-input')?.value || '').trim();
+      if (!url) return showToast('請先輸入圖片網址');
+      appState.coverPhoto = url; saveState({ scope: 'settings' }); syncCoverModalPreview(url); renderApp(); showToast('已更新封面照片');
+    }
+    function resetCoverPhotoToDefault() {
+      appState.coverPhoto = DEFAULT_COVER_PHOTO; saveState({ scope: 'settings' }); syncCoverModalPreview(DEFAULT_COVER_PHOTO); renderApp(); showToast('已還原預設封面照片');
+    }
+
+    // Schedule Tab
+    function selectDay(index) { appState.selectedDayIndex = index; saveState({ skipCloud: true }); renderApp(); maybeAutoUpdateJmaTemperatures('day-change'); }
+    function renderPolaroidMedia(coverSrc) {
+      if (!coverSrc || coverSrc === DEFAULT_COVER_PHOTO) return getDefaultTsutenkakuSvg('w-full h-full rounded-[4px]');
+      return `<img src="${escapeHtml(coverSrc)}" alt="人嚟，打五十大阪封面照片" onerror="handleImageError(this)" class="w-full h-full object-cover rounded-[4px] bg-[#F3E9DF]" />`;
+    }
+    function renderScheduleTab() {
+      const dayIdx = Math.min(Math.max(appState.selectedDayIndex, 0), appState.days.length - 1);
+      appState.selectedDayIndex = dayIdx;
+      const day = appState.days[dayIdx];
+      const coverSrc = appState.coverPhoto || DEFAULT_COVER_PHOTO;
+      const sheetUrl = getSavedSheetUrl();
+
+      const coverBannerHtml = `
+        <div class="scrapbook-board-outer">
+          <div class="washi-tape washi-tape-top-left"></div>
+          <div class="washi-tape washi-tape-top-right"></div>
+          <div class="scrapbook-board-inner">
+            <section onclick="openCoverPhotoModal()" title="更換封面照片"
+              class="relative px-3 py-2.5 sm:px-4 sm:py-3 cursor-pointer hover:brightness-[0.99] transition">
+              <div class="relative z-[1] flex items-center gap-3 sm:gap-3.5">
+                <div class="polaroid-card shrink-0">
+                  <div class="w-20 h-20 sm:w-24 sm:h-24 overflow-hidden rounded-[4px]">${renderPolaroidMedia(coverSrc)}</div>
+                  <div class="font-script text-[11px] sm:text-xs font-bold text-[#4A3222] text-center leading-none mt-1">Osaka 1/3 - 1/9</div>
+                </div>
+                <div class="min-w-0 flex-1 space-y-0.5">
+                  <div class="flex items-center justify-between gap-1.5">
+                    <span class="font-script text-lg sm:text-xl font-bold text-[#3F5949] leading-none truncate">Osaka Sketchbook</span>
+                    <button type="button" onclick="event.stopPropagation(); openCloudSyncModal();" id="header-sync-pill"
+                      class="px-2 py-0.5 rounded-full bg-[#EBF1ED]/95 hover:bg-[#DCE7DF] border border-[#BFD0C5] text-[10px] font-bold text-[#3F5949] shrink-0 transition">${sheetUrl ? '☁️ 已連線' : '☁️ 同步設定'}</button>
+                  </div>
+                  <h1 class="font-serif text-base sm:text-lg font-black text-[#2C332E] leading-tight pt-0.5 border-b border-dashed border-[#C7B49E] pb-1">${escapeHtml(appState.tripTitle || '人嚟，打五十大阪')}</h1>
+                  <div class="font-serif text-xs sm:text-sm font-bold text-[#3A2B22] pt-0.5 leading-snug">大阪七日旅行手帳</div>
+                  <div class="flex items-center gap-2 pt-0.5">
+                    <span class="font-mono text-[10px] sm:text-xs font-bold text-[#4A3222] leading-none">1 月 3–9 日</span>
+                    <span class="osaka-red-stamp font-mono text-[7px] font-bold tracking-tight">OSAKA 2027 旅</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      `;
+
+      const jmaAreaCfg = JMA_AREA_BY_DAY[day.dayNum] || JMA_AREA_BY_DAY[1];
+      const weatherBarHtml = `
+        <section class="rounded-2xl bg-[#FCFBF9] border border-[#E2D3C2] px-3.5 py-2.5 shadow-2xs flex items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="text-sm shrink-0">🌡️</span>
+            <span class="font-bold text-[#3A2B22] shrink-0">${escapeHtml(day.dateLabel)} 氣溫</span>
+            <span class="font-mono font-bold text-[#7A563C] truncate">${escapeHtml(day.tempRange || '約 3°C – 11°C')}</span>
+            ${day.tempSource === 'JMA' ? `<span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-[#EBF1ED] text-[#3F5949] shrink-0">JMA</span>` : ''}
+          </div>
+          <a href="https://www.jma.go.jp/bosai/forecast/" target="_blank" rel="noopener noreferrer"
+            class="px-2.5 py-1 rounded-xl bg-[#F3E9DF] hover:bg-[#E7D8C8] text-[#5C4033] font-bold text-[11px] shrink-0 transition">日本氣象廳 ↗</a>
+        </section>
+      `;
+
+      const daySelectorHtml = `
+        <section class="rounded-3xl bg-[#FCFBF9] border border-[#E2D3C2] p-3.5 shadow-2xs space-y-2.5">
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            ${appState.days.map((d, idx) => `
+              <button type="button" onclick="selectDay(${idx})"
+                class="px-3 py-1.5 rounded-2xl text-xs shrink-0 border transition flex flex-col items-center leading-tight ${idx === dayIdx ? 'bg-[#6F4E37] text-white border-[#5A3E2B] font-bold shadow-xs' : 'bg-[#F7F1EA] text-[#6E5543] border-[#E2D3C2] hover:bg-[#EFE7DC]'}">
+                <span>D${d.dayNum}</span><span class="text-[10px] opacity-85">${escapeHtml(d.dateLabel)}</span>
+              </button>
+            `).join('')}
+          </div>
+          <div class="pt-1 border-t border-dashed border-[#E6D8C8]">
+            <div class="font-serif text-sm font-bold text-[#3A2B22]">Day ${day.dayNum}（${escapeHtml(day.dateLabel)} · ${escapeHtml(day.weekday)}）</div>
+            <p class="text-[11px] text-[#7A5E4A] leading-relaxed break-words">${escapeHtml(day.subtitle || '')}</p>
+          </div>
+        </section>
+      `;
+
+      const timelineHtml = `
+        <section class="space-y-2.5">
+          ${day.items.length ? day.items.map(item => {
+            const mapHref = buildMapUrl(item.location, item.title);
+            if (item.compact) {
+              return `
+                <article onclick="openScheduleViewModal('${item.id}')"
+                  class="rounded-2xl bg-[#FCFBF9] hover:bg-[#FFFDFB] border border-[#E2D3C2] px-3.5 py-2.5 shadow-2xs flex items-center justify-between gap-2 cursor-pointer transition">
+                  <div class="min-w-0 flex-1 flex items-center gap-2">
+                    ${item.time ? `<span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-lg bg-[#F3E9DF] text-[#6F4E37] shrink-0">${escapeHtml(item.time)}</span>` : ''}
+                    <span class="text-xs font-bold text-[#3A2B22] truncate">${escapeHtml(item.title)}</span>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0" onclick="event.stopPropagation()">
+                    <a href="${escapeHtml(mapHref)}" target="_blank" rel="noopener noreferrer" class="px-2 py-1 rounded-lg bg-[#F3E7DA] hover:bg-[#E7D5C3] text-[#5C4033] text-[11px] font-bold transition">📍</a>
+                  </div>
+                </article>
+              `;
+            }
+            return `
+              <article onclick="openScheduleViewModal('${item.id}')"
+                class="rounded-3xl bg-[#FCFBF9] hover:bg-[#FFFDFB] border border-[#E2D3C2] p-4 shadow-2xs space-y-2 cursor-pointer transition">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    ${item.time ? `<span class="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-[#EFE3D5] text-[#6F4E37]">${escapeHtml(item.time)}</span>` : ''}
+                    ${item.tag ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F9ECE7] text-[#9E4F34] border border-[#EBD0C5]">${escapeHtml(item.tag)}</span>` : ''}
+                  </div>
+                  ${item.closingTime ? `<span class="text-[10px] font-bold text-[#8B4D32] shrink-0">${escapeHtml(item.closingTime)}</span>` : ''}
+                </div>
+                <h3 class="font-serif text-base font-bold text-[#3A2B22] leading-snug">${escapeHtml(item.title)}</h3>
+                ${item.transit ? `<p class="text-xs text-[#6E5543] leading-relaxed">${escapeHtml(item.transit)}</p>` : ''}
+                ${item.note ? `<p class="text-xs text-[#7C5F49] bg-[#F7F1EA] rounded-2xl px-3 py-2 border border-dashed border-[#E2D2C0] leading-relaxed">${escapeHtml(item.note)}</p>` : ''}
+                <div class="pt-1" onclick="event.stopPropagation()">
+                  <a href="${escapeHtml(mapHref)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#F3E7DA] hover:bg-[#E7D5C3] text-[#5C4033] font-bold text-xs transition">📍 Google 地圖 ↗</a>
+                </div>
+              </article>
+            `;
+          }).join('') : `<div class="rounded-3xl border border-dashed border-[#D5C0A9] bg-[#FCFBF9] p-6 text-center text-xs text-[#856B58]">這一天還沒有行程，點選下方「＋ 新增行程」加入吧。</div>`}
+        </section>
+      `;
+
+      return coverBannerHtml + weatherBarHtml + daySelectorHtml + timelineHtml + `
+        <div class="pt-1 pb-2 flex justify-center">
+          <button type="button" onclick="openScheduleEditModal(null)"
+            class="px-3.5 py-1.5 rounded-xl bg-[#F3E9DF] hover:bg-[#E7D8C8] border border-[#D8C2AA] text-[#5C4033] text-xs font-bold transition">＋ 新增行程</button>
+        </div>
+      `;
+    }
+
+    function findScheduleItemById(id) {
+      for (const d of appState.days) {
+        const found = d.items.find(i => i.id === id);
+        if (found) return { day: d, item: found };
+      }
+      return null;
+    }
+    function openScheduleViewModal(id) {
+      const res = findScheduleItemById(id); if (!res) return;
+      viewingScheduleId = id; const { item } = res;
+      document.getElementById('view-sched-tag').textContent = item.tag || '行程';
+      document.getElementById('view-sched-title').textContent = item.title;
+      document.getElementById('view-sched-time').textContent = item.time || '';
+      document.getElementById('view-sched-closing').textContent = item.closingTime || '';
+      document.getElementById('view-sched-closing-row').classList.toggle('hidden', !item.closingTime);
+      document.getElementById('view-sched-transit').textContent = item.transit || '';
+      document.getElementById('view-sched-transit-row').classList.toggle('hidden', !item.transit);
+      document.getElementById('view-sched-note-box').textContent = item.note || '';
+      document.getElementById('view-sched-note-box').classList.toggle('hidden', !item.note);
+      document.getElementById('view-sched-gmaps').href = buildMapUrl(item.location, item.title);
+      document.getElementById('schedule-view-modal').classList.remove('hidden');
+    }
+    function closeScheduleViewModal() { viewingScheduleId = null; document.getElementById('schedule-view-modal').classList.add('hidden'); }
+    function switchFromViewToEdit() { const id = viewingScheduleId; closeScheduleViewModal(); if (id) openScheduleEditModal(id); }
+    function openScheduleEditModal(id) {
+      const delBtn = document.getElementById('sched-delete-btn');
+      const compactCheckbox = document.getElementById('sched-compact-checkbox');
+      if (id) {
+        const res = findScheduleItemById(id); if (!res) return; const { item } = res;
+        document.getElementById('schedule-modal-title').textContent = '編輯行程';
+        document.getElementById('sched-id').value = item.id; document.getElementById('sched-compact').value = item.compact ? 'true' : 'false';
+        if (compactCheckbox) compactCheckbox.checked = Boolean(item.compact);
+        document.getElementById('sched-time').value = item.time || ''; document.getElementById('sched-tag').value = item.tag || '';
+        document.getElementById('sched-title').value = item.title || ''; document.getElementById('sched-closing').value = item.closingTime || '';
+        document.getElementById('sched-location').value = item.location || ''; document.getElementById('sched-transit').value = item.transit || '';
+        document.getElementById('sched-note').value = item.note || ''; delBtn.classList.remove('hidden');
+      } else {
+        document.getElementById('schedule-modal-title').textContent = '新增行程';
+        document.getElementById('sched-id').value = ''; document.getElementById('sched-compact').value = 'false';
+        if (compactCheckbox) compactCheckbox.checked = false;
+        document.getElementById('sched-time').value = ''; document.getElementById('sched-tag').value = '行程';
+        document.getElementById('sched-title').value = ''; document.getElementById('sched-closing').value = '';
+        document.getElementById('sched-location').value = ''; document.getElementById('sched-transit').value = '';
+        document.getElementById('sched-note').value = ''; delBtn.classList.add('hidden');
+      }
+      syncEditModalMapLink(); document.getElementById('schedule-edit-modal').classList.remove('hidden');
+    }
+    function closeScheduleEditModal() { document.getElementById('schedule-edit-modal').classList.add('hidden'); }
+    function syncEditModalMapLink() {
+      const loc = document.getElementById('sched-location')?.value || '';
+      const title = document.getElementById('sched-title')?.value || '';
+      const link = document.getElementById('sched-gmaps-link');
+      if (link) link.href = buildMapUrl(loc, title);
+    }
+    function saveScheduleItem(event) {
+      event.preventDefault();
+      const id = document.getElementById('sched-id').value;
+      const title = document.getElementById('sched-title').value.trim(); if (!title) return;
+      const compactCheckbox = document.getElementById('sched-compact-checkbox');
+      const isCompact = compactCheckbox ? compactCheckbox.checked : (document.getElementById('sched-compact').value === 'true');
+      const payload = {
+        time: document.getElementById('sched-time').value.trim(),
+        tag: document.getElementById('sched-tag').value.trim(),
+        title,
+        closingTime: document.getElementById('sched-closing').value.trim(),
+        location: document.getElementById('sched-location').value.trim(),
+        transit: document.getElementById('sched-transit').value.trim(),
+        note: document.getElementById('sched-note').value.trim(),
+        compact: isCompact
+      };
+      if (id) { const res = findScheduleItemById(id); if (res) Object.assign(res.item, payload); }
+      else { const day = appState.days[appState.selectedDayIndex] || appState.days[0]; day.items.push({ id: `d${day.dayNum}-${Date.now()}`, photo: '', ...payload }); }
+      saveState({ scope: 'schedule' }); closeScheduleEditModal(); renderApp(); showToast('已儲存行程');
+    }
+    function deleteCurrentScheduleItem() {
+      const id = document.getElementById('sched-id').value; if (!id) return;
+      appState.days.forEach(d => { d.items = d.items.filter(i => i.id !== id); });
+      saveState({ scope: 'schedule' }); closeScheduleEditModal(); renderApp(); showToast('已刪除行程');
+    }
+
+    // Metro Tab
+    let metroEditMode = false;
+    let metroFromQuery = '';
+    let metroToQuery = '';
+
+    const OSAKA_METRO_HUBS = [
+      '目前位置', '梅田站', '中崎町站', '淀屋橋站', '心齋橋站', '難波站', '日本橋站',
+      '惠美須町站', '動物園前站', '谷町四丁目站', '大阪港站', '近鐵奈良站', '京都河原町站', '關西機場站'
+    ];
+
+    function buildTransitDirectionsUrl(fromStation, toDestination) {
+      const origin = (fromStation || '').trim();
+      const destination = (toDestination || '').trim();
+      if (!origin && !destination) return 'https://www.google.com/maps/dir/?api=1&travelmode=transit';
+      const params = new URLSearchParams({ api: '1', travelmode: 'transit' });
+      if (origin) params.set('origin', origin === '目前位置' ? 'My Location' : `${origin} 大阪 日本`);
+      if (destination) params.set('destination', destination === '目前位置' ? 'My Location' : `${destination} 大阪 日本`);
+      return `https://www.google.com/maps/dir/?${params.toString()}`;
+    }
+
+    function getMetroRouteHint(fromStation, toDestination) {
+      const from = (fromStation || '').trim();
+      const to = (toDestination || '').trim();
+      if (!from && !to) return '輸入出發車站與目的地（例如：難波站 → 梅田站、中崎町站 → 心齋橋站），即可產生路線建議與 Google 地圖乘車導航。';
+      if (from && !to) return `從「${from}」出發：請輸入你想去的站點或景點名稱，或點選下方常用站點快速帶入。`;
+      if (!from && to) return `前往「${to}」：請輸入你目前所在的車站（例如：難波站、心齋橋站或住宿附近車站）。`;
+      const f = from.toLowerCase(), t = to.toLowerCase();
+      const has = (str, keys) => keys.some(k => str.includes(k));
+      if (has(f, ['難波', 'namba']) && has(t, ['梅田', 'umeda', '茶屋町', 'chayamachi'])) return '建議搭乘 Osaka Metro 御堂筋線（往千里中央／江坂方向）直達梅田站，約 8–10 分鐘（免轉乘）。';
+      if (has(f, ['梅田', 'umeda']) && has(t, ['難波', 'namba'])) return '建議搭乘 Osaka Metro 御堂筋線（往天王寺／中百舌鳥方向）直達難波站，約 8–10 分鐘（免轉乘）。';
+      if (has(f, ['心齋橋', 'shinsaibashi']) && has(t, ['中崎町', 'nakazaki'])) return '建議由心齋橋站搭御堂筋線往梅田／千里中央至「東梅田站」，轉乘谷町線（往大日方向）1 站至「中崎町站」。';
+      if (has(f, ['難波', 'namba']) && has(t, ['中崎町', 'nakazaki'])) return '可搭御堂筋線至「東梅田站」轉谷町線往「中崎町站」，或搭堺筋線至「南森町站」轉谷町線 1 站即達。';
+      if (has(f, ['難波', 'namba', '日本橋', 'nipponbashi']) && has(t, ['大阪城', 'castle', '谷町四丁目'])) return '可搭千日前線或御堂筋線轉谷町線至「谷町四丁目站」，或搭中央線至「森之宮站」前往大阪城公園。';
+      if (has(f, ['難波', 'namba']) && has(t, ['大阪港', 'osakako', '海遊館'])) return '建議由心齋橋／本町轉乘 Osaka Metro 中央線（往宇宙廣場方向）直達「大阪港站」，約 20–25 分鐘。';
+      if (has(f, ['難波', 'namba', '大阪難波']) && has(t, ['奈良', 'nara', '近鐵奈良'])) return '建議於「大阪難波站」搭乘近鐵奈良線（快速急行／急行）直達「近鐵奈良站」，約 40–45 分鐘。';
+      if (has(f, ['難波', 'namba', '梅田', 'umeda']) && has(t, ['京都', 'kyoto', '河原町', 'kawaramachi', '二年坂', '三年坂', '鴨川'])) return '可由梅田搭阪急京都線往「京都河原町站」，或由淀屋橋／北濱搭京阪本線往「祇園四條／出町柳站」（再轉巴士或步行前往東山／鴨川）。';
+      if (has(t, ['關西機場', 'kix', '機場'])) return '建議於「南海難波站」搭乘南海電鐵空港線（特急 Rapi:t 或空港急行）直達「關西機場站」。';
+      return `路線：${from} → ${to}。可利用 Osaka Metro／JR／私鐵轉乘，建議點選下方「Google 地圖乘車路線」查看即時班次與月台。`;
+    }
+
+    function applyMetroQuickStation(stationName) {
+      if (!metroFromQuery.trim()) metroFromQuery = stationName;
+      else if (!metroToQuery.trim()) metroToQuery = stationName;
+      else metroToQuery = stationName;
+      renderApp();
+    }
+
+    function renderMetroMapMedia(mapSrc) {
+      if (!mapSrc || mapSrc === DEFAULT_METRO_MAP) return getDefaultMetroSvg();
+      return `<img src="${escapeHtml(mapSrc)}" alt="大阪地鐵路線圖" onerror="handleImageError(this)" class="w-full max-h-[420px] object-contain rounded-xl bg-white" />`;
+    }
+
+    function openMetroZoomModal() {
+      const metro = appState.metroMap || { image: DEFAULT_METRO_MAP, note: '' };
+      const mapSrc = metro.image || DEFAULT_METRO_MAP;
+      const box = document.getElementById('metro-zoom-content');
+      if (box) {
+        box.innerHTML = (!mapSrc || mapSrc === DEFAULT_METRO_MAP)
+          ? getDefaultMetroSvg()
+          : `<img src="${escapeHtml(mapSrc)}" alt="大阪地鐵路線圖放大" onerror="handleImageError(this)" class="w-full h-auto object-contain rounded-xl bg-white" />`;
+      }
+      document.getElementById('metro-zoom-modal').classList.remove('hidden');
+    }
+    function closeMetroZoomModal() { document.getElementById('metro-zoom-modal').classList.add('hidden'); }
+
+    function renderMetroTab() {
+      const metro = appState.metroMap || { image: DEFAULT_METRO_MAP, note: '' };
+      const mapSrc = metro.image || DEFAULT_METRO_MAP;
+      const routeHint = getMetroRouteHint(metroFromQuery, metroToQuery);
+      const directionsUrl = buildTransitDirectionsUrl(metroFromQuery, metroToQuery);
+
+      const routePlannerHtml = `
+        <section class="rounded-3xl bg-[#FCFBF9] border border-[#E2D3C2] p-4 shadow-2xs space-y-3 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-mono font-bold uppercase text-[#8A6246]">ROUTE HELPER</span>
+              <h2 class="font-serif text-base font-bold text-[#3A2B22]">從哪站去哪裡？路線查詢</h2>
+            </div>
+            ${(metroFromQuery || metroToQuery) ? `
+              <button type="button" onclick="metroFromQuery=''; metroToQuery=''; renderApp();"
+                class="px-2.5 py-1 rounded-xl bg-[#F3E9DF] hover:bg-[#E7D8C8] text-[#6E5543] text-[11px] font-bold transition">清除</button>
+            ` : ''}
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label class="block font-bold text-[#5C4033] mb-1">出發車站（From）</label>
+              <input type="text" value="${escapeHtml(metroFromQuery)}" oninput="metroFromQuery = this.value; updateMetroRoutePreview();"
+                placeholder="例：難波站、心齋橋站" class="w-full px-3 py-2 rounded-xl bg-[#F7F1EA] border border-[#D8C2AA] text-[#3A2B22]" />
+            </div>
+            <div>
+              <label class="block font-bold text-[#5C4033] mb-1">目的地／車站（To）</label>
+              <input type="text" value="${escapeHtml(metroToQuery)}" oninput="metroToQuery = this.value; updateMetroRoutePreview();"
+                placeholder="例：梅田站、中崎町站、奈良" class="w-full px-3 py-2 rounded-xl bg-[#F7F1EA] border border-[#D8C2AA] text-[#3A2B22]" />
+            </div>
+          </div>
+          <div>
+            <div class="text-[11px] text-[#7A5E4A] mb-1.5">快速點選常用站點：</div>
+            <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+              ${OSAKA_METRO_HUBS.map(st => `
+                <button type="button" onclick="applyMetroQuickStation('${escapeHtml(st)}')"
+                  class="px-2.5 py-1 rounded-full bg-[#F7F1EA] hover:bg-[#EFE3D5] border border-[#E2D3C2] text-[#5C4033] text-[11px] font-bold shrink-0 transition">
+                  ${st === '目前位置' ? '📍 目前位置' : escapeHtml(st)}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+          <div id="metro-route-preview" class="rounded-2xl bg-[#F7F1EA] border border-dashed border-[#D8C2AA] p-3 space-y-2">
+            <p class="text-xs text-[#3A2B22] leading-relaxed font-medium">${escapeHtml(routeHint)}</p>
+            <div class="flex items-center justify-end">
+              <a href="${escapeHtml(directionsUrl)}" target="_blank" rel="noopener noreferrer"
+                class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-[#5E4736] hover:bg-[#473426] text-white font-bold transition">
+                <span>🗺️</span> Google 地圖乘車路線 ↗
+              </a>
+            </div>
+          </div>
+        </section>
+      `;
+
+      return `
+        ${routePlannerHtml}
+        <section class="rounded-3xl bg-[#FCFBF9] border border-[#E2D3C2] p-4 shadow-2xs space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-mono font-bold uppercase text-[#8A6246]">OSAKA METRO</span>
+              <h2 class="font-serif text-base font-bold text-[#3A2B22]">大阪地鐵路線圖</h2>
+            </div>
+            <button type="button" onclick="metroEditMode = !metroEditMode; renderApp();"
+              class="px-3 py-1.5 rounded-xl bg-[#EFE3D8] hover:bg-[#E3D1C1] border border-[#D4C0AE] text-[#5C4033] text-xs font-bold transition">
+              ${metroEditMode ? '完成編輯' : '✏️ 編輯路線圖'}
+            </button>
+          </div>
+          <div onclick="openMetroZoomModal()" title="點擊放大路線圖"
+            class="rounded-2xl bg-[#F7F1EA] border border-[#E4D5C5] p-2.5 overflow-hidden cursor-zoom-in hover:brightness-[0.99] transition relative">
+            ${renderMetroMapMedia(mapSrc)}
+            <span class="absolute bottom-4 right-4 px-2.5 py-1 rounded-full bg-[#3A2B22]/80 text-[#FCFBF9] text-[10px] font-bold pointer-events-none">🔍 點擊放大</span>
+          </div>
+          ${metro.note ? `<p class="text-xs text-[#655041] leading-relaxed rounded-2xl bg-[#F7F1EA] border border-dashed border-[#D8C2AA] p-3">${escapeHtml(metro.note)}</p>` : ''}
+          ${metroEditMode ? `
+            <div class="rounded-2xl bg-[#F7F1EA] border border-[#D8C2AA] p-3.5 space-y-2.5 text-xs">
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="document.getElementById('metro-map-file-input').click()"
+                  class="px-3.5 py-2 rounded-xl bg-[#5E4736] hover:bg-[#473426] text-white font-bold transition">📷 上傳地鐵圖照片</button>
+                <button type="button" onclick="appState.metroMap.image=DEFAULT_METRO_MAP; saveState({scope:'metro'}); renderApp();"
+                  class="px-3 py-2 rounded-xl bg-[#FCFBF9] border border-[#D8C2AA] text-[#5C4033] font-bold transition">重設預設圖</button>
+              </div>
+              <div>
+                <label class="block font-bold text-[#5C4033] mb-1">或貼上地鐵圖網址</label>
+                <div class="flex items-center gap-2">
+                  <input type="url" id="metro-url-input" value="${escapeHtml(mapSrc.startsWith('http') ? mapSrc : '')}" placeholder="https://..."
+                    class="flex-1 px-3 py-2 rounded-xl bg-[#FCFBF9] border border-[#D8C2AA] text-[#3A2B22]" />
+                  <button type="button" onclick="applyMetroMapUrl()" class="px-3.5 py-2 rounded-xl bg-[#6F4E37] text-white font-bold shrink-0">套用</button>
+                </div>
+              </div>
+              <div>
+                <label class="block font-bold text-[#5C4033] mb-1">路線／轉乘備註</label>
+                <textarea id="metro-note-input" rows="2" oninput="appState.metroMap.note = this.value; saveState({ scope: 'metro' });"
+                  placeholder="寫下常用路線、ICOCA 或轉乘提醒..." class="w-full px-3 py-2 rounded-xl bg-[#FCFBF9] border border-[#D8C2AA] text-[#3A2B22] leading-relaxed">${escapeHtml(metro.note || '')}</textarea>
+              </div>
+            </div>
+          ` : ''}
+          <div class="pt-1 flex items-center justify-between gap-2 text-xs">
+            <span class="text-[#7C5F49]">需要即時導航可開啟 Google 地圖：</span>
+            <a href="https://www.google.com/maps/search/?api=1&query=Osaka+Metro+Station" target="_blank" rel="noopener noreferrer"
+              class="px-3 py-1.5 rounded-xl bg-[#F3E7DA] hover:bg-[#E7D5C3] text-[#5C4033] font-bold transition">📍 Google 地圖 ↗</a>
+          </div>
+        </section>
+      `;
+    }
+    function updateMetroRoutePreview() {
+      const box = document.getElementById('metro-route-preview');
+      if (!box) return;
+      const routeHint = getMetroRouteHint(metroFromQuery, metroToQuery);
+      const directionsUrl = buildTransitDirectionsUrl(metroFromQuery, metroToQuery);
+      box.innerHTML = `
+        <p class="text-xs text-[#3A2B22] leading-relaxed font-medium">${escapeHtml(routeHint)}</p>
+        <div class="flex items-center justify-end">
+          <a href="${escapeHtml(directionsUrl)}" target="_blank" rel="noopener noreferrer"
+            class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-[#5E4736] hover:bg-[#473426] text-white font-bold transition">
+            <span>🗺️</span> Google 地圖乘車路線 ↗
+          </a>
+        </div>
+      `;
+    }
+    function applyMetroMapUrl() {
+      const input = document.getElementById('metro-url-input');
+      const url = (input?.value || '').trim();
+      if (!url) return showToast('請先輸入圖片網址');
+      appState.metroMap.image = url; saveState({ scope: 'metro' }); renderApp(); showToast('已套用地鐵路線圖網址');
+    }
+    async function handleMetroMapUpload(event) {
+      const file = event.target.files?.[0]; if (!file) return;
+      try { appState.metroMap.image = await compressImageFile(file, 960, 0.78); saveState({ scope: 'metro' }); renderApp(); showToast('已更新地鐵圖'); } catch (e) { showToast(e.message); }
+    }
+
+    // JP Cards Tab
+    const EXPANDED_JP_CATEGORIES = ['數字數量', '購物免稅', '餐廳點餐', '交通寄放'];
+    const JP_NUMBER_DATA = {
+      1: { digit: '1', numJp: 'いち', numRomaji: 'ichi', tsuJp: 'ひとつ', tsuRomaji: 'hitotsu', ninJp: 'ひとり', ninRomaji: 'hitori', maiJp: 'いちまい', maiRomaji: 'ichimai', honJp: 'いっぽん', honRomaji: 'ippon' },
+      2: { digit: '2', numJp: 'に', numRomaji: 'ni', tsuJp: 'ふたつ', tsuRomaji: 'futatsu', ninJp: 'ふたり', ninRomaji: 'futari', maiJp: 'にまい', maiRomaji: 'nimai', honJp: 'にほん', honRomaji: 'nihon' },
+      3: { digit: '3', numJp: 'さん', numRomaji: 'san', tsuJp: 'みっつ', tsuRomaji: 'mittsu', ninJp: 'さんにん', ninRomaji: 'sannin', maiJp: 'さんまい', maiRomaji: 'sanmai', honJp: 'さんぼん', honRomaji: 'sanbon' },
+      4: { digit: '4', numJp: 'よん・し', numRomaji: 'yon / shi', tsuJp: 'よっつ', tsuRomaji: 'yottsu', ninJp: 'よにん', ninRomaji: 'yonin', maiJp: 'よんまい', maiRomaji: 'yonmai', honJp: 'よんほん', honRomaji: 'yonhon' },
+      5: { digit: '5', numJp: 'ご', numRomaji: 'go', tsuJp: 'いつつ', tsuRomaji: 'itsutsu', ninJp: 'ごにん', ninRomaji: 'gonin', maiJp: 'ごまい', maiRomaji: 'gomai', honJp: 'ごほん', honRomaji: 'gohon' },
+      6: { digit: '6', numJp: 'ろく', numRomaji: 'roku', tsuJp: 'むっつ', tsuRomaji: 'muttsu', ninJp: 'ろくにん', ninRomaji: 'rokunin', maiJp: 'ろくまい', maiRomaji: 'rokumai', honJp: 'ろっぽん', honRomaji: 'roppon' },
+      7: { digit: '7', numJp: 'なな・しち', numRomaji: 'nana / shichi', tsuJp: 'ななつ', tsuRomaji: 'nanatsu', ninJp: 'しちにん・ななにん', ninRomaji: 'shichinin / nananin', maiJp: 'ななまい', maiRomaji: 'nanamai', honJp: 'ななほん', honRomaji: 'nanahon' },
+      8: { digit: '8', numJp: 'はち', numRomaji: 'hachi', tsuJp: 'やっつ', tsuRomaji: 'yattsu', ninJp: 'はちにん', ninRomaji: 'hachinin', maiJp: 'はちまい', maiRomaji: 'hachimai', honJp: 'はっぽん', honRomaji: 'happon' },
+      9: { digit: '9', numJp: 'きゅう・く', numRomaji: 'kyū / ku', tsuJp: 'ここのつ', tsuRomaji: 'kokonotsu', ninJp: 'きゅうにん・くにん', ninRomaji: 'kyūnin / kunin', maiJp: 'きゅうまい', maiRomaji: 'kyūmai', honJp: 'きゅうほん', honRomaji: 'kyūhon' },
+      10: { digit: '10', numJp: 'じゅう', numRomaji: 'jū', tsuJp: 'とお', tsuRomaji: 'tō', ninJp: 'じゅうにん', ninRomaji: 'jūnin', maiJp: 'じゅうまい', maiRomaji: 'jūmai', honJp: 'じゅっぽん', honRomaji: 'juppon' }
+    };
+    const YEN_QUICK_PRESETS = [
+      { amount: 100, jp: 'ひゃくえん', romaji: 'hyaku-en' },
+      { amount: 500, jp: 'ごひゃくえん', romaji: 'gohyaku-en' },
+      { amount: 1000, jp: 'せんえん', romaji: 'sen-en' },
+      { amount: 5000, jp: 'ごせんえん', romaji: 'gosen-en' },
+      { amount: 10000, jp: 'いちまんえん', romaji: 'ichiman-en' }
+    ];
+    function formatYenJapanese(rawAmount) {
+      const n = Math.max(0, Math.floor(Number(rawAmount) || 0));
+      if (n === 0) return { jp: 'ゼロえん', romaji: 'zero-en', display: '¥0' };
+      const known = YEN_QUICK_PRESETS.find(p => p.amount === n);
+      if (known) return { jp: known.jp, romaji: known.romaji, display: `¥${n.toLocaleString()}` };
+      const ones = ['', 'いち', 'に', 'さん', 'よん', 'ご', 'ろく', 'なな', 'はち', 'きゅう'];
+      const partsJp = [], partsRomaji = [];
+      const man = Math.floor(n / 10000), remAfterMan = n % 10000;
+      const sen = Math.floor(remAfterMan / 1000), remAfterSen = remAfterMan % 1000;
+      const hyaku = Math.floor(remAfterSen / 100), remAfterHyaku = remAfterSen % 100;
+      const ju = Math.floor(remAfterHyaku / 10), ichi = remAfterHyaku % 10;
+      if (man > 0) { partsJp.push(`${man === 1 ? '' : ones[man]}まん`); partsRomaji.push(`${man === 1 ? '' : ones[man] + '-'}man`); }
+      if (sen > 0) {
+        if (sen === 3) { partsJp.push('さんぜん'); partsRomaji.push('sanzen'); }
+        else if (sen === 8) { partsJp.push('はっせん'); partsRomaji.push('hassen'); }
+        else { partsJp.push(`${sen === 1 ? '' : ones[sen]}せん`); partsRomaji.push(`${sen === 1 ? '' : ones[sen] + '-'}sen`); }
+      }
+      if (hyaku > 0) {
+        if (hyaku === 3) { partsJp.push('さんびゃく'); partsRomaji.push('sanbyaku'); }
+        else if (hyaku === 6) { partsJp.push('ろっぴゃく'); partsRomaji.push('roppyaku'); }
+        else if (hyaku === 8) { partsJp.push('はっぴゃく'); partsRomaji.push('happyaku'); }
+        else { partsJp.push(`${hyaku === 1 ? '' : ones[hyaku]}ひゃく`); partsRomaji.push(`${hyaku === 1 ? '' : ones[hyaku] + '-'}hyaku`); }
+      }
+      if (ju > 0) { partsJp.push(`${ju === 1 ? '' : ones[ju]}じゅう`); partsRomaji.push(`${ju === 1 ? '' : ones[ju] + '-'}jū`); }
+      if (ichi > 0) { partsJp.push(ones[ichi]); partsRomaji.push(ones[ichi]); }
+      return { jp: `${partsJp.join('')}えん`, romaji: `${partsRomaji.join('-')} en`, display: `¥${n.toLocaleString()}` };
+    }
+    const EXPANDED_JP_CARDS = [
+      { id: 'jp-num-kudasai', category: '數字數量', zhLabel: '請給我 〇 個（可點選數量或自訂）', jpText: '〇 ください', reading: '〇 kudasai', blankToken: '〇', blankKind: 'count', presets: [{ label: '1個 ひとつ', value: '1つ（ひとつ）', reading: 'hitotsu' }, { label: '2個 ふたつ', value: '2つ（ふたつ）', reading: 'futatsu' }, { label: '3個 みっつ', value: '3つ（みっつ）', reading: 'mittsu' }, { label: '4個 よっつ', value: '4つ（よっつ）', reading: 'yottsu' }, { label: '5個 いつつ', value: '5つ（いつつ）', reading: 'itsutsu' }], note: '指著品項或數量給店員看；可點選上方數字或下方數量快速套用' },
+      { id: 'jp-num-ikura', category: '數字數量', zhLabel: '請問多少錢？', jpText: 'いくらですか？', reading: 'Ikura desu ka?', note: '沒有標價或想確認金額時出示' },
+      { id: 'jp-num-otsuri', category: '數字數量', zhLabel: '可以找零嗎？', jpText: 'お釣りは出ますか？', reading: 'Otsuri wa demasu ka?', note: '付現或使用交通卡／票券時確認找零' },
+      { id: 'jp-dine-kore', category: '餐廳點餐', zhLabel: '請給我 〇 這個（可切換數量）', jpText: 'これを 〇 ください。', reading: 'Kore o 〇 kudasai.', blankToken: '〇', blankKind: 'count', presets: [{ label: '1個 ひとつ', value: '1つ（ひとつ）', reading: 'hitotsu' }, { label: '2個 ふたつ', value: '2つ（ふたつ）', reading: 'futatsu' }, { label: '3個 みっつ', value: '3つ（みっつ）', reading: 'mittsu' }, { label: '4個 よっつ', value: '4つ（よっつ）', reading: 'yottsu' }], note: '指著菜單或照片給店員看最方便，也可切換 1–4 個' },
+      { id: 'jp-dine-nin', category: '餐廳點餐', zhLabel: '我們有 〇 位', jpText: '〇人です。', reading: '〇-nin desu.', blankToken: '〇', blankKind: 'people', presets: [{ label: '1人 ひとり', value: '1（ひとり）', reading: 'Hitori desu.' }, { label: '2人 ふたり', value: '2（ふたり）', reading: 'Futari desu.' }, { label: '3人 さんにん', value: '3（さんにん）', reading: 'San-nin desu.' }, { label: '4人 よにん', value: '4（よにん）', reading: 'Yo-nin desu.' }], note: '進店候位被問「何名様ですか」時回答人數' },
+      { id: 'jp-dine-seki', category: '餐廳點餐', zhLabel: '靠窗／安靜的位置可以嗎？', jpText: '奥の席／静かな席は空いていますか？', reading: 'Oku no seki / shizuka na seki wa aite imasu ka?', note: '想坐裡面或比較安靜的座位時出示' },
+      { id: 'jp-dine-nuki', category: '餐廳點餐', zhLabel: '請不要加 〇〇', jpText: '〇〇抜きでお願いします。', reading: '〇〇 nuki de onegaishimasu.', blankToken: '〇〇', blankKind: 'exclude', presets: [{ label: 'わさび 芥末', value: 'わさび（芥末）', reading: 'Wasabi nuki de onegaishimasu.' }, { label: 'ネギ 蔥', value: 'ネギ（蔥）', reading: 'Negi nuki de onegaishimasu.' }, { label: 'パクチー 香菜', value: 'パクチー（香菜）', reading: 'Pakuchī nuki de onegaishimasu.' }, { label: '辛い 辣', value: '辛いもの（辣）', reading: 'Karai mono nuki de onegaishimasu.' }], note: '填入不想加的食材或配料，或直接點選常用選項' },
+      { id: 'jp-dine-karai', category: '餐廳點餐', zhLabel: '不吃辣／少辣', jpText: '辛くしないでください／少し辛めで。', reading: 'Karaku shinaide kudasai / Sukoshi karame de.', note: '點餐時指定辣度' },
+      { id: 'jp-dine-okaikei', category: '餐廳點餐', zhLabel: '請結帳', jpText: 'お会計をお願いします。', reading: 'Okaikei o onegaishimasu.', note: '吃完準備結帳時出示或說出' },
+      { id: 'jp-dine-mochikaeri', category: '餐廳點餐', zhLabel: '可以外帶／打包嗎？', jpText: '持ち帰りはできますか？', reading: 'Mochikaeri wa dekimasu ka?', note: '確認是否提供外帶或打包' },
+      { id: 'jp-shop-menzei-ask', category: '購物免稅', zhLabel: '請問可以辦理免稅嗎？', jpText: '免税（めんぜい）はできますか？', reading: 'Menzei wa dekimasu ka?', note: '結帳前或去免稅櫃檯時出示' },
+      { id: 'jp-shop-menzei-do', category: '購物免稅', zhLabel: '我要辦理免稅', jpText: '免税手続きをお願いします。', reading: 'Menzei tetsuzuki o onegaishimasu.', note: '準備護照前往免稅結帳時使用' },
+      { id: 'jp-shop-doko', category: '購物免稅', zhLabel: '請問 〇〇 在哪裡？', jpText: '〇〇はどこにありますか？', reading: '〇〇 wa doko ni arimasu ka?', blankToken: '〇〇', blankKind: 'place', presets: [{ label: 'トイレ 洗手間', value: 'トイレ（洗手間）', reading: 'Toire wa doko ni arimasu ka?' }, { label: '免税櫃檯', value: '免税カウンター', reading: 'Menzei kauntā wa doko ni arimasu ka?' }, { label: '出口', value: '出口', reading: 'Deguchi wa doko ni arimasu ka?' }, { label: '扭蛋區', value: 'ガチャガチャ', reading: 'Gachagacha wa doko ni arimasu ka?' }], note: '尋找特定商品、洗手間或樓層時出示' },
+      { id: 'jp-shop-iro-size', category: '購物免稅', zhLabel: '有別的顏色／尺寸嗎？', jpText: '他の色／サイズはありますか？', reading: 'Hoka no iro / saizu wa arimasu ka?', note: '挑選服飾、鞋款或小物時詢問' },
+      { id: 'jp-shop-bag-yes', category: '購物免稅', zhLabel: '需要塑膠袋／紙袋', jpText: 'レジ袋／紙袋 お願いします。', reading: 'Rejibukuro / kamibukuro onegaishimasu.', note: '結帳時需要袋子可出示' },
+      { id: 'jp-shop-bag-no', category: '購物免稅', zhLabel: '不用袋子', jpText: '袋は大丈夫です。', reading: 'Fukuro wa daijōbu desu.', note: '不需要購物袋時使用' },
+      { id: 'jp-shop-wrap', category: '購物免稅', zhLabel: '請分開包裝／一起包裝', jpText: '別々に包んでください／一緒に包んでください。', reading: 'Betsubetsu ni tsutsunde kudasai / Issho ni tsutsunde kudasai.', note: '分裝送禮或合併包裝時出示' },
+      { id: 'jp-tr-densha-here', category: '交通寄放', zhLabel: '請問這班車有到這裡嗎？', jpText: 'この電車はここに行きますか？', reading: 'Kono densha wa koko ni ikimasu ka?', note: '搭配手機地圖或站名給站務人員看' },
+      { id: 'jp-tr-home', category: '交通寄放', zhLabel: '請問往 〇〇 的月台在哪裡？', jpText: '〇〇行きのホームはどこですか？', reading: '〇〇-yuki no hōmu wa doko desu ka?', blankToken: '〇〇', blankKind: 'station', presets: [{ label: '梅田', value: '梅田', reading: 'Umeda-yuki no hōmu wa doko desu ka?' }, { label: '難波', value: '難波', reading: 'Nanba-yuki no hōmu wa doko desu ka?' }, { label: '奈良', value: '奈良', reading: 'Nara-yuki no hōmu wa doko desu ka?' }, { label: '京都', value: '京都', reading: 'Kyōto-yuki no hōmu wa doko desu ka?' }], note: '確認電車或私鐵月台位置' },
+      { id: 'jp-tr-tomaru', category: '交通寄放', zhLabel: '這班車有停 〇〇 嗎？', jpText: 'この電車は〇〇に止まりますか？', reading: 'Kono densha wa 〇〇 ni tomarimasu ka?', blankToken: '〇〇', blankKind: 'station', presets: [{ label: '梅田', value: '梅田', reading: 'Kono densha wa Umeda ni tomarimasu ka?' }, { label: '難波', value: '難波', reading: 'Kono densha wa Nanba ni tomarimasu ka?' }, { label: '奈良', value: '奈良', reading: 'Kono densha wa Nara ni tomarimasu ka?' }, { label: '京都', value: '京都', reading: 'Kono densha wa Kyōto ni tomarimasu ka?' }], note: '搭乘急行／特急前確認是否停靠' },
+      { id: 'jp-tr-luggage', category: '交通寄放', zhLabel: '請問可以寄放行李嗎？', jpText: '荷物を預かってもらえますか？', reading: 'Nimotsu o azukatte moraemasu ka?', note: '飯店、店家或寄放處確認能否寄放' },
+      { id: 'jp-tr-photo', category: '交通寄放', zhLabel: '可以幫我們拍照嗎？', jpText: '写真を撮ってもらえますか？', reading: 'Shashin o totte moraemasu ka?', note: '景點想請人幫忙合照時出示' },
+      { id: 'jp-tr-help', category: '交通寄放', zhLabel: '不好意思，我迷路了／身體不舒服', jpText: 'すみません、道に迷いました／具合が悪いです。', reading: 'Sumimasen, michi ni mayoimashita / Guai ga warui desu.', note: '需要求助或身體不適時快速出示' }
+    ];
+
+    function ensureExpandedJpCards() {
+      if (!appState.jpcards) return;
+      const existingCats = Array.isArray(appState.jpcards.categories) ? appState.jpcards.categories : [];
+      const mergedCats = [...EXPANDED_JP_CATEGORIES];
+      existingCats.forEach(c => { if (c && !mergedCats.includes(c)) mergedCats.push(c); });
+      appState.jpcards.categories = mergedCats;
+      if (typeof appState.jpcards.selectedNumber !== 'number' || appState.jpcards.selectedNumber < 1 || appState.jpcards.selectedNumber > 10) appState.jpcards.selectedNumber = 2;
+      if (!appState.jpcards.numberMode) appState.jpcards.numberMode = 'all';
+      if (typeof appState.jpcards.trainerCount !== 'number' || appState.jpcards.trainerCount < 1 || appState.jpcards.trainerCount > 10) appState.jpcards.trainerCount = appState.jpcards.selectedNumber;
+      if (!appState.jpcards.trainerYen) appState.jpcards.trainerYen = 1000;
+      if (!appState.jpcards.trainerUnit) appState.jpcards.trainerUnit = 'tsu';
+      if (!appState.jpcards.blankSelections || typeof appState.jpcards.blankSelections !== 'object') appState.jpcards.blankSelections = {};
+      const existingCards = Array.isArray(appState.jpcards.cards) ? appState.jpcards.cards : [];
+      const sanitizedCards = existingCards.filter(c => c && !REMOVED_JP_CARD_IDS.has(c.id));
+      const existingIds = new Set(sanitizedCards.map(c => c.id));
+      const existingPairs = new Set(sanitizedCards.map(c => `${c.zhLabel}__${c.jpText}`));
+      const additions = EXPANDED_JP_CARDS.filter(c => !REMOVED_JP_CARD_IDS.has(c.id) && !existingIds.has(c.id) && !existingPairs.has(`${c.zhLabel}__${c.jpText}`));
+      appState.jpcards.cards = [...additions, ...sanitizedCards];
+    }
+
+    function getNumberDisplayText(numObj, mode) {
+      if (!numObj) return '';
+      if (mode === 'hiragana') return numObj.numJp;
+      if (mode === 'romaji') return numObj.numRomaji;
+      return `${numObj.digit} ${numObj.numJp} (${numObj.numRomaji})`;
+    }
+
+    function getCardBlankValue(card) {
+      const jp = appState.jpcards;
+      const saved = (jp.blankSelections && jp.blankSelections[card.id]) || '';
+      if (saved && saved.trim()) return saved.trim();
+      const info = JP_NUMBER_DATA[jp.selectedNumber || 2] || JP_NUMBER_DATA[2];
+      if (card.blankKind === 'count') return `${info.digit}つ（${info.tsuJp}）`;
+      if (card.blankKind === 'people') return `${info.digit}（${info.ninJp}）`;
+      if (Array.isArray(card.presets) && card.presets.length) return card.presets[0].value;
+      return card.blankToken || '〇〇';
+    }
+
+    function getFilledCardContent(card) {
+      const jp = appState.jpcards;
+      let jpText = card.jpText || '';
+      let reading = card.reading || '';
+      const token = card.blankToken || (jpText.includes('〇〇') ? '〇〇' : (jpText.includes('〇') ? '〇' : ''));
+      if (!token) return { jpText, reading, blankValue: '' };
+      const blankVal = getCardBlankValue(card);
+      jpText = jpText.split(token).join(blankVal);
+      const matchedPreset = Array.isArray(card.presets) ? card.presets.find(p => p.value === blankVal) : null;
+      if (matchedPreset && matchedPreset.reading) reading = matchedPreset.reading;
+      else if (card.blankKind === 'count') reading = reading.split('〇').join((JP_NUMBER_DATA[jp.selectedNumber || 2] || JP_NUMBER_DATA[2]).tsuRomaji);
+      else if (card.blankKind === 'people') reading = reading.split('〇').join((JP_NUMBER_DATA[jp.selectedNumber || 2] || JP_NUMBER_DATA[2]).ninRomaji);
+      else reading = reading.split('〇〇').join(blankVal).split('〇').join(blankVal);
+      return { jpText, reading, blankValue: blankVal };
+    }
+
+    function selectJpNumberChip(num) {
+      const n = Math.min(10, Math.max(1, Number(num) || 2));
+      appState.jpcards.selectedNumber = n;
+      appState.jpcards.trainerCount = n;
+      appState.jpcards.customNumberInput = '';
+      appState.jpcards.cards.forEach(c => { if (c.blankKind === 'count' || c.blankKind === 'people') delete appState.jpcards.blankSelections[c.id]; });
+      saveState({ skipCloud: true }); renderApp();
+    }
+    function applyCustomJpNumber(rawVal) {
+      appState.jpcards.customNumberInput = rawVal;
+      const parsed = parseInt(rawVal, 10);
+      if (!isNaN(parsed) && parsed >= 1 && parsed <= 10) {
+        appState.jpcards.selectedNumber = parsed;
+        appState.jpcards.trainerCount = parsed;
+        appState.jpcards.cards.forEach(c => { if (c.blankKind === 'count' || c.blankKind === 'people') delete appState.jpcards.blankSelections[c.id]; });
+      }
+      saveState({ skipCloud: true }); renderApp();
+    }
+    function setJpNumberMode(mode) { appState.jpcards.numberMode = mode; saveState({ skipCloud: true }); renderApp(); }
+    function setCardBlankValue(cardId, val) {
+      if (!appState.jpcards.blankSelections) appState.jpcards.blankSelections = {};
+      appState.jpcards.blankSelections[cardId] = val; saveState({ skipCloud: true }); renderApp();
+    }
+
+    function renderInteractiveNumberBuilderHtml(jp) {
+      const num = jp.selectedNumber || 2;
+      const info = JP_NUMBER_DATA[num] || JP_NUMBER_DATA[2];
+      const mode = jp.numberMode || 'all';
+      const yenAmount = jp.trainerYen || 1000;
+      const yenInfo = formatYenJapanese(yenAmount);
+      const unitMap = {
+        tsu: { label: '個數 (つ)', jp: info.tsuJp, romaji: info.tsuRomaji, phrase: `${info.tsuJp} ください` },
+        nin: { label: '人數 (にん)', jp: info.ninJp, romaji: info.ninRomaji, phrase: `${info.ninJp} です` },
+        mai: { label: '薄片/張 (まい)', jp: info.maiJp, romaji: info.maiRomaji, phrase: `${info.maiJp} ください` },
+        hon: { label: '細長物/瓶 (ほん)', jp: info.honJp, romaji: info.honRomaji, phrase: `${info.honJp} ください` }
+      };
+      const currentUnit = unitMap[jp.trainerUnit] || unitMap.tsu;
+      return `
+        <section class="rounded-3xl bg-[#FCFBF9] border border-[#E2D3C2] p-4 shadow-2xs space-y-3 text-xs">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <span class="text-[10px] font-mono font-bold uppercase text-[#8A6246]">INTERACTIVE NUMBERS</span>
+              <h3 class="font-serif text-sm sm:text-base font-bold text-[#3A2B22]">數字與數量</h3>
+            </div>
+            <div class="flex items-center gap-1 bg-[#F4ECE3] p-0.5 rounded-xl border border-[#DFCBB7]">
+              <button type="button" onclick="setJpNumberMode('all')" class="px-2 py-1 rounded-lg text-[10px] font-bold transition ${mode === 'all' ? 'bg-[#5C4033] text-white' : 'text-[#6E5543]'}">全顯示</button>
+              <button type="button" onclick="setJpNumberMode('hiragana')" class="px-2 py-1 rounded-lg text-[10px] font-bold transition ${mode === 'hiragana' ? 'bg-[#5C4033] text-white' : 'text-[#6E5543]'}">假名</button>
+              <button type="button" onclick="setJpNumberMode('romaji')" class="px-2 py-1 rounded-lg text-[10px] font-bold transition ${mode === 'romaji' ? 'bg-[#5C4033] text-white' : 'text-[#6E5543]'}">羅馬拼音</button>
+            </div>
+          </div>
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-[#5C4033]">點選數字 1–10（同步更新數量卡與空白槽）：</span>
+              <input type="number" min="1" max="10" value="${escapeHtml(jp.customNumberInput || '')}" oninput="applyCustomJpNumber(this.value)" placeholder="1-10"
+                class="w-16 px-2 py-1 rounded-lg bg-[#F7F1EA] border border-[#D8C2AA] font-mono text-xs text-center text-[#3A2B22]" />
+            </div>
+            <div class="grid grid-cols-5 sm:grid-cols-10 gap-1">
+              ${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => {
+                const active = n === num, d = JP_NUMBER_DATA[n];
+                return `
+                  <button type="button" onclick="selectJpNumberChip(${n})"
+                    class="py-1.5 px-1 rounded-xl border text-center transition flex flex-col items-center leading-tight ${active ? 'bg-[#5C4033] text-white border-[#442E24] font-bold shadow-2xs' : 'bg-[#F7F1EA] hover:bg-[#EFE3D5] text-[#4A3222] border-[#E2D3C2]'}">
+                    <span class="font-mono text-xs font-bold">${n}</span>
+                    <span class="text-[9px] truncate max-w-full opacity-85">${mode === 'romaji' ? escapeHtml(d.numRomaji.split(' ')[0]) : escapeHtml(d.numJp.split('・')[0])}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+          <div class="rounded-2xl bg-[#F7F1EA] border border-dashed border-[#CBB299] p-3 space-y-2.5">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-1 flex-wrap">
+                ${Object.entries(unitMap).map(([key, u]) => `
+                  <button type="button" onclick="appState.jpcards.trainerUnit='${key}'; saveState({ skipCloud: true }); renderApp();"
+                    class="px-2.5 py-1 rounded-xl text-[11px] font-bold border transition ${(jp.trainerUnit || 'tsu') === key ? 'bg-[#9E4F34] text-white border-[#823E27]' : 'bg-[#FCFBF9] text-[#5C4033] border-[#D8C2AA]'}">${escapeHtml(u.label)}</button>
+                `).join('')}
+              </div>
+              <button type="button" onclick="openCustomShowModal('${escapeHtml(currentUnit.label)} · ${num}', '${escapeHtml(currentUnit.phrase)}', '${escapeHtml(currentUnit.romaji)}', '可在上方切換數字或量詞單位後出示')"
+                class="px-2.5 py-1 rounded-xl bg-[#5C4033] text-white text-[11px] font-bold">放大出示</button>
+            </div>
+            <div class="flex items-baseline justify-between gap-2 pt-1 border-t border-dashed border-[#DFCBB5]">
+              <div>
+                <div class="text-[11px] text-[#7A5E4A]">${escapeHtml(getNumberDisplayText(info, mode))}</div>
+                <div class="font-serif text-lg font-bold text-[#2E2118]">${escapeHtml(currentUnit.phrase)}</div>
+              </div>
+              <div class="font-mono text-xs text-[#7C5F49] text-right">${escapeHtml(currentUnit.romaji)}</div>
+            </div>
+          </div>
+          <div class="rounded-2xl bg-[#FCFBF9] border border-[#E4D5C5] p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-[#5C4033]">日圓金額快速換算讀法：</span>
+              <input type="number" min="0" step="100" value="${escapeHtml(String(yenAmount))}"
+                oninput="appState.jpcards.trainerYen = Number(this.value) || 0; saveState({ skipCloud: true }); renderApp();"
+                class="w-24 px-2 py-1 rounded-lg bg-[#F7F1EA] border border-[#D8C2AA] font-mono text-xs text-right text-[#3A2B22]" />
+            </div>
+            <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+              ${YEN_QUICK_PRESETS.map(p => `
+                <button type="button" onclick="appState.jpcards.trainerYen=${p.amount}; saveState({ skipCloud: true }); renderApp();"
+                  class="px-2.5 py-1 rounded-full text-[11px] font-mono font-bold border shrink-0 transition ${Number(yenAmount) === p.amount ? 'bg-[#6F4E37] text-white border-[#5A3E2B]' : 'bg-[#F7F1EA] text-[#5C4033] border-[#E2D3C2]'}">¥${p.amount.toLocaleString()}</button>
+              `).join('')}
+            </div>
+            <div class="flex items-center justify-between text-xs pt-1 border-t border-dashed border-[#EAE0D4]">
+              <span class="font-serif font-bold text-[#3A2B22]">${escapeHtml(yenInfo.display)} → ${escapeHtml(yenInfo.jp)}</span>
+              <span class="font-mono text-[11px] text-[#7C5F49]">${escapeHtml(yenInfo.romaji)}</span>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function openCustomShowModal(zh, jp, reading, note) {
+      document.getElementById('jp-show-zh').textContent = zh || '';
+      document.getElementById('jp-show-jp').textContent = jp || '';
+      document.getElementById('jp-show-reading').textContent = reading || '';
+      document.getElementById('jp-show-note').textContent = note || '';
+      document.getElementById('jp-show-modal').classList.remove('hidden');
+    }
+    function closeJpShowModal() { document.getElementById('jp-show-modal').classList.add('hidden'); }
+    function closeJpCategoryModal() { document.getElementById('jp-category-modal').classList.add('hidden'); }
+    function addJpCategory() {
+      const v = (document.getElementById('new-jp-cat-input')?.value || '').trim();
+      if (!v) return showToast('請先輸入分類名稱');
+      if (!appState.jpcards.categories.includes(v)) {
+        appState.jpcards.categories.push(v);
+        saveState({ scope: 'jpcards' });
+      }
+      closeJpCategoryModal(); renderApp(); showToast(`已新增分類「${v}」`);
+    }
+
+    function renderJpCardsTab() {
+      ensureExpandedJpCards();
+      const jp = appState.jpcards;
+      const categories = ['全部', ...jp.categories];
+      const activeCat = categories.includes(jp.activeCategory) ? jp.activeCategory : '全部';
+      const showNumbersPanel = activeCat === '全部' || activeCat === '數字數量';
+      const visibleCards = activeCat === '全部' ? jp.cards : jp.cards.filter(c => c.category === activeCat);
+      const currentNewCat = jp.categories.includes(jp.newCategory) ? jp.newCategory : (jp.categories[0] || '數字數量');
+
+      const addJpSectionHtml = jp.addExpanded ? `
+        <section class="rounded-3xl bg-[#FCFBF9] border-2 border-dashed border-[#CBB299] p-4 shadow-2xs space-y-2 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-[#5C4033]">新增日文卡</span>
+            <button type="button" onclick="appState.jpcards.addExpanded = false; saveState({ skipCloud: true }); renderApp();" class="text-[11px] text-[#8A6D57] hover:text-[#3A2B22] font-bold">收合 ✕</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input type="text" value="${escapeHtml(jp.newZh)}" oninput="appState.jpcards.newZh = this.value; saveState({ skipCloud: true });" placeholder="中文意思（例：可以刷卡嗎？）"
+              class="px-3 py-2 rounded-xl bg-[#F7F1EA] border border-[#D8C2AA] text-[#3A2B22]" />
+            <select onchange="appState.jpcards.newCategory = this.value; saveState({ skipCloud: true });" class="px-3 py-2 rounded-xl bg-[#F7F1EA] border border-[#D8C2AA] text-[#3A2B22]">
+              ${jp.categories.map(c => `<option value="${escapeHtml(c)}" ${c === currentNewCat ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
+            </select>
+          </div>
+          <input type="text" value="${escapeHtml(jp.newJp)}" oninput="appState.jpcards.newJp = this.value; saveState({ skipCloud: true });" placeholder="日文句子（可用 〇 或 〇〇 作空位，例：〇〇はありますか？）"
+            class="w-full px-3 py-2 rounded-xl bg-[#F7F1EA] border border-[#D8C2AA] text-[#3A2B22]" />
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input type="text" value="${escapeHtml(jp.newReading)}" oninput="appState.jpcards.newReading = this.value; saveState({ skipCloud: true });" placeholder="讀音提示（選填）"
+              class="px-3 py-2 rounded-xl bg-[#F7F1EA] border border-[#D8C2AA] text-[#3A2B22] font-mono" />
+            <input type="text" value="${escapeHtml(jp.newNote)}" oninput="appState.jpcards.newNote = this.value; saveState({ skipCloud: true });" placeholder="使用情境備註（選填）"
+              class="px-3 py-2 rounded-xl bg-[#F7F1EA] border border-[#D8C2AA] text-[#3A2B22]" />
+          </div>
+          <div class="flex justify-end pt-1">
+            <button type="button" onclick="addJpCard()" class="px-4 py-2 rounded-xl bg-[#5C4033] hover:bg-[#462F24] text-white font-bold transition">加入日文卡</button>
+          </div>
+        </section>
+      ` : `
+        <button type="button" onclick="appState.jpcards.addExpanded = true; saveState({ skipCloud: true }); renderApp();"
+          class="w-full py-2.5 px-4 rounded-2xl bg-[#FCFBF9] hover:bg-[#FFFDFB] border-2 border-dashed border-[#CBB299] text-[#5C4033] text-xs font-bold shadow-2xs transition flex items-center justify-center gap-1.5">
+          <span>＋</span><span>新增日文卡</span>
+        </button>
+      `;
+
+      return `
+        <section class="rounded-3xl bg-[#FCFBF9] border border-[#E2D3C2] p-4 shadow-2xs space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="font-serif text-base font-bold text-[#3A2B22]">日文提示卡</h2>
+            <button type="button" onclick="document.getElementById('new-jp-cat-input').value=''; document.getElementById('jp-category-modal').classList.remove('hidden');"
+              class="px-2 py-0.5 rounded-lg bg-[#EFE3D8] hover:bg-[#E3D1C1] border border-[#D4C0AE] text-[#5C4033] text-[10px] font-bold transition">+ 分類</button>
+          </div>
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            ${categories.map(cat => `
+              <button type="button" onclick="appState.jpcards.activeCategory='${escapeHtml(cat)}'; saveState({skipCloud:true}); renderApp();"
+                class="px-3 py-1 rounded-full text-xs shrink-0 border transition ${activeCat === cat ? 'bg-[#5C4033] text-white border-[#442E24] font-bold' : 'bg-[#F7F1EA] text-[#6E5543] border-[#E2D3C2]'}">${escapeHtml(cat)}</button>
+            `).join('')}
+          </div>
+        </section>
+
+        ${showNumbersPanel ? renderInteractiveNumberBuilderHtml(jp) : ''}
+        ${addJpSectionHtml}
+
+        <section class="space-y-3">
+          ${visibleCards.length ? visibleCards.map(card => {
+            const filled = getFilledCardContent(card);
+            const hasBlank = Boolean(card.blankToken || (card.jpText && (card.jpText.includes('〇〇') || card.jpText.includes('〇'))));
+            const blankInteractiveHtml = hasBlank ? `
+              <div class="rounded-2xl bg-[#F3E9DF]/85 border border-dashed border-[#C8AE94] p-2.5 space-y-2 text-xs">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="font-bold text-[#5C4033]">空位互動（${escapeHtml(card.blankToken || '〇 / 〇〇')}）：</span>
+                  <input type="text" value="${escapeHtml(filled.blankValue)}" oninput="setCardBlankValue('${card.id}', this.value)" placeholder="輸入自訂內容..."
+                    class="flex-1 max-w-[190px] px-2.5 py-1 rounded-xl bg-[#FFFDF9] border border-[#D8C2AA] text-xs text-[#3A2B22]" />
+                </div>
+                ${Array.isArray(card.presets) && card.presets.length ? `
+                  <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+                    ${card.presets.map(p => `
+                      <button type="button" onclick="setCardBlankValue('${card.id}', '${escapeHtml(p.value)}')"
+                        class="px-2.5 py-1 rounded-full text-[11px] font-bold border shrink-0 transition ${filled.blankValue === p.value ? 'bg-[#9E4F34] text-white border-[#823E27]' : 'bg-[#FFFDF9] hover:bg-[#EFE3D5] text-[#5C4033] border-[#D8C2AA]'}">${escapeHtml(p.label)}</button>
+                    `).join('')}
+                  </div>
+                ` : ''}
+              </div>
+            ` : '';
+            return `
+              <article class="rounded-2xl border-2 border-dashed border-[#BFA489] bg-[#FCFBF9] p-4 shadow-2xs space-y-2.5">
+                <div class="flex items-center justify-between gap-2 pb-2 border-b border-dashed border-[#D8C4AE]">
+                  <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-[#F3E7DA] text-[#5C4033] border border-dashed border-[#C4AA90]">${escapeHtml(card.category || '實用日文')}</span>
+                  <button type="button" onclick="openCustomShowModal('${escapeHtml(card.zhLabel)}', '${escapeHtml(filled.jpText)}', '${escapeHtml(filled.reading)}', '${escapeHtml(card.note)}')"
+                    class="px-3 py-1 rounded-xl bg-[#5C4033] hover:bg-[#462F24] text-white text-xs font-bold transition">放大給店員看</button>
+                </div>
+                <div class="text-xs font-bold text-[#4A3222]">${escapeHtml(card.zhLabel || '')}</div>
+                <div class="rounded-xl bg-[#F7F1EA] border border-dashed border-[#C8AE94] p-3">
+                  <div class="font-serif text-base font-bold text-[#2E2118] leading-relaxed whitespace-pre-line">${escapeHtml(filled.jpText || '')}</div>
+                  ${filled.reading ? `<div class="text-[11px] font-mono text-[#7C5F49] mt-1">${escapeHtml(filled.reading)}</div>` : ''}
+                </div>
+                ${blankInteractiveHtml}
+                ${card.note ? `<p class="text-[11px] text-[#7C5F49] leading-relaxed pt-1.5 border-t border-dashed border-[#E2D2C0]">${escapeHtml(card.note)}</p>` : ''}
+              </article>
+            `;
+          }).join('') : `<div class="rounded-2xl border-2 border-dashed border-[#CBB299] bg-[#FCFBF9] p-6 text-center text-xs text-[#856B58]">這個分類目前沒有日文卡</div>`}
+        </section>
+      `;
+    }
+    function addJpCard() {
+      const jp = appState.jpcards;
+      const jpText = (jp.newJp || '').trim();
+      const zhLabel = (jp.newZh || '').trim() || '實用日文';
+      if (!jpText) return showToast('請先輸入日文句子');
+      const cat = jp.categories.includes(jp.newCategory) ? jp.newCategory : (jp.categories[0] || '數字數量');
+      const detectedBlank = jpText.includes('〇〇') ? '〇〇' : (jpText.includes('〇') ? '〇' : '');
+      jp.cards.unshift({ id: `jp-${Date.now()}`, category: cat, zhLabel, jpText, reading: (jp.newReading || '').trim(), blankToken: detectedBlank, note: (jp.newNote || '').trim() });
+      jp.newZh = ''; jp.newJp = ''; jp.newReading = ''; jp.newNote = '';
+      saveState({ scope: 'jpcards' }); renderApp(); showToast('已新增日文卡');
+    }
+
+    function renderShoppingTab() {
+      const s = appState.shopping;
+      const owners = [
+        { key: 'shared', label: 'All' },
+        { key: 'Desiree', label: 'Desiree' },
+        { key: 'Angeli', label: 'Angeli' },
+        { key: 'Linglee', label: 'Linglee' }
+      ];
+      const activeList = owners.some(o => o.key === s.activeList) ? s.activeList : 'shared';
+      const categories = ['全部', ...(s.categories || [])];
+      const activeCat = categories.includes(s.activeCategory) ? s.activeCategory : '全部';
+      const items = (s.items || []).filter(i => i.owner === activeList && (activeCat === '全部' || i.category === activeCat));
+
+      return `
+        <section class="rounded-3xl bg-[#FCFBF9] border border-[#E2D3C2] p-4 shadow-2xs space-y-3 text-xs">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-mono font-bold uppercase text-[#9E4F34]">SHOPPING LIST</span>
+              <h2 class="font-serif text-base font-bold text-[#3A2B22]">購物清單</h2>
+            </div>
+            <button type="button" onclick="document.getElementById('new-shop-cat-input').value=''; document.getElementById('shop-category-modal').classList.remove('hidden');"
+              class="px-2.5 py-1 rounded-xl bg-[#F6E6DC] hover:bg-[#EDD3C3] border border-[#E5C6B5] text-[#9E4F34] text-[10px] font-bold transition">+ 分類</button>
+          </div>
+          <div class="grid grid-cols-4 gap-1.5 bg-[#F4ECE3] p-1 rounded-2xl">
+            ${owners.map(o => `
+              <button type="button" onclick="appState.shopping.activeList='${o.key}'; saveState({skipCloud:true}); renderApp();"
+                class="py-1.5 px-1 rounded-xl text-xs font-bold transition ${activeList === o.key ? 'bg-[#9E4F34] text-white' : 'text-[#6E5543]'}">${o.label}</button>
+            `).join('')}
+          </div>
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            ${categories.map(cat => `
+              <button type="button" onclick="appState.shopping.activeCategory='${escapeHtml(cat)}'; saveState({skipCloud:true}); renderApp();"
+                class="px-3 py-1 rounded-full text-xs shrink-0 border transition ${activeCat === cat ? 'bg-[#9E4F34] text-white border-[#823E27] font-bold' : 'bg-[#F7F1EA] text-[#6E5543] border-[#E2D3C2]'}">${escapeHtml(cat)}</button>
+            `).join('')}
+          </div>
+        </section>
+
+        ${s.addExpanded ? `
+          <section class="rounded-3xl bg-[#FCFBF9] border-2 border-dashed border-[#DFC0AE] p-4 shadow-2xs space-y-2 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-[#9E4F34]">新增購物項目</span>
+              <button type="button" onclick="appState.shopping.addExpanded=false; saveState({skipCloud:true}); renderApp();" class="text-[11px] text-[#8A6D57] font-bold">收合 ✕</button>
+            </div>
+            <input type="text" value="${escapeHtml(s.draftName || '')}" oninput="appState.shopping.draftName=this.value;" placeholder="物品名稱"
+              class="w-full px-3 py-2 rounded-xl bg-[#F7F1EA] border border-[#D8C2AA] text-[#3A2B22]" />
+            <div class="grid grid-cols-2 gap-2">
+              <select onchange="appState.shopping.draftCategory=this.value;" class="px-3 py-2 rounded-xl bg-[#F7F1EA] border border-[#D8C2AA] text-[#3A2B22]">
+                ${(s.categories || ['其他']).map(c => `<option value="${escapeHtml(c)}" ${c === (s.draftCategory || '藥妝') ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
+              </select>
+              <input type="text" value="${escapeHtml(s.draftNote || '')}" oninput="appState.shopping.draftNote=this.value;" placeholder="備註／店鋪"
+                class="px-3 py-2 rounded-xl bg-[#F7F1EA] border border-[#D8C2AA] text-[#3A2B22]" />
+            </div>
+            <div class="flex justify-end pt-1">
+              <button type="button" onclick="addShoppingItem()" class="px-4 py-2 rounded-xl bg-[#9E4F34] hover:bg-[#823E27] text-white font-bold transition">加入清單</button>
+            </div>
+          </section>
+        ` : `
+          <button type="button" onclick="appState.shopping.addExpanded=true; saveState({skipCloud:true}); renderApp();"
+            class="w-full py-2.5 px-4 rounded-2xl bg-[#FCFBF9] hover:bg-[#FFFDFB] border-2 border-dashed border-[#DFC0AE] text-[#9E4F34] text-xs font-bold shadow-2xs transition flex items-center justify-center gap-1.5">
+            <span>＋</span><span>新增購物項目</span>
+          </button>
+        `}
+
+        <section class="space-y-2">
+          ${items.length ? items.map(item => `
+            <article class="rounded-2xl bg-[#FCFBF9] border border-[#E2D3C2] px-3.5 py-2.5 shadow-2xs flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                <input type="checkbox" ${item.checked ? 'checked' : ''} onchange="toggleShoppingCheck('${item.id}')"
+                  class="w-4 h-4 rounded accent-[#9E4F34] shrink-0" />
+                <div class="min-w-0 flex-1 cursor-pointer" onclick="openShopItemModal('${item.id}')">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-xs font-bold ${item.checked ? 'line-through text-[#9A8576]' : 'text-[#3A2B22]'} truncate">${escapeHtml(item.name)}</span>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F6E6DC] text-[#9E4F34] shrink-0">${escapeHtml(item.category || '其他')}</span>
+                  </div>
+                  ${item.note ? `<div class="text-[10px] text-[#7A5E4A] truncate mt-0.5">${escapeHtml(item.note)}</div>` : ''}
+                </div>
+              </div>
+              <button type="button" onclick="openShopItemModal('${item.id}')" class="px-2 py-1 rounded-lg bg-[#F7F1EA] text-[#6E5543] text-[10px] font-bold shrink-0">編輯</button>
+            </article>
+          `).join('') : `<div class="rounded-2xl border border-dashed border-[#D5C0A9] bg-[#FCFBF9] p-6 text-center text-xs text-[#856B58]">這個名單目前沒有項目</div>`}
+        </section>
+      `;
+    }
+
+    function addShoppingItem() {
+      const s = appState.shopping; const name = (s.draftName || '').trim(); if (!name) return showToast('請先輸入物品名稱');
+      s.items.unshift({ id: `s-${Date.now()}`, owner: s.activeList, category: s.draftCategory || '其他', name, note: (s.draftNote || '').trim(), photo: '', checked: false });
+      s.draftName = ''; s.draftNote = ''; s.addExpanded = false; saveState({ scope: 'shopping' }); renderApp(); showToast('已加入購物清單');
+    }
+    function toggleShoppingCheck(id) {
+      appState.shopping.items = appState.shopping.items.map(i => i.id === id ? { ...i, checked: !i.checked } : i);
+      saveState({ scope: 'shopping' }); renderApp();
+    }
+    function closeShopCategoryModal() { document.getElementById('shop-category-modal').classList.add('hidden'); }
+    function addShoppingCategory() {
+      const v = document.getElementById('new-shop-cat-input').value.trim(); if (!v) return;
+      if (!appState.shopping.categories.includes(v)) { appState.shopping.categories.push(v); saveState({ scope: 'shopping' }); }
+      closeShopCategoryModal(); renderApp();
+    }
+    function openShopItemModal(id) {
+      const item = appState.shopping.items.find(i => i.id === id); if (!item) return;
+      document.getElementById('edit-shop-id').value = item.id; document.getElementById('edit-shop-name').value = item.name;
+      document.getElementById('edit-shop-owner').value = item.owner; document.getElementById('edit-shop-note').value = item.note || '';
+      document.getElementById('edit-shop-cat').innerHTML = appState.shopping.categories.map(c => `<option value="${escapeHtml(c)}" ${c === item.category ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('');
+      const prevWrap = document.getElementById('edit-shop-photo-preview-wrap');
+      const prevImg = document.getElementById('edit-shop-photo-preview');
+      const urlInput = document.getElementById('edit-shop-url');
+      if (item.photo) {
+        prevWrap.classList.remove('hidden');
+        prevImg.src = item.photo;
+        urlInput.value = item.photo.startsWith('http') ? item.photo : '';
+      } else {
+        prevWrap.classList.add('hidden');
+        prevImg.src = '';
+        urlInput.value = '';
+      }
+      document.getElementById('shop-item-modal').classList.remove('hidden');
+    }
+    function closeShopItemModal() { document.getElementById('shop-item-modal').classList.add('hidden'); }
+    async function handleEditShopFile(event) {
+      const file = event.target.files?.[0]; if (!file) return;
+      try {
+        const dataUrl = await compressImageFile(file, 480, 0.72);
+        document.getElementById('edit-shop-photo-preview').src = dataUrl;
+        document.getElementById('edit-shop-photo-preview-wrap').classList.remove('hidden');
+        document.getElementById('edit-shop-photo-preview').dataset.pendingPhoto = dataUrl;
+      } catch (e) { showToast(e.message || '圖片處理失敗'); }
+    }
+    function applyEditShopUrl() {
+      const url = (document.getElementById('edit-shop-url')?.value || '').trim();
+      if (!url) return showToast('請先輸入圖片網址');
+      const img = document.getElementById('edit-shop-photo-preview');
+      img.src = url;
+      img.dataset.pendingPhoto = url;
+      document.getElementById('edit-shop-photo-preview-wrap').classList.remove('hidden');
+    }
+    function clearEditShopPhoto() {
+      const img = document.getElementById('edit-shop-photo-preview');
+      img.src = '';
+      img.dataset.pendingPhoto = '__CLEAR__';
+      document.getElementById('edit-shop-photo-preview-wrap').classList.add('hidden');
+      document.getElementById('edit-shop-url').value = '';
+    }
+    function saveShopItemFromModal() {
+      const id = document.getElementById('edit-shop-id').value; const name = document.getElementById('edit-shop-name').value.trim(); if (!id || !name) return;
+      const pending = document.getElementById('edit-shop-photo-preview')?.dataset?.pendingPhoto;
+      appState.shopping.items = appState.shopping.items.map(i => {
+        if (i.id !== id) return i;
+        let photo = i.photo || '';
+        if (pending === '__CLEAR__') photo = '';
+        else if (pending) photo = pending;
+        return {
+          ...i,
+          name,
+          owner: document.getElementById('edit-shop-owner').value,
+          category: document.getElementById('edit-shop-cat').value,
+          note: document.getElementById('edit-shop-note').value.trim(),
+          photo
+        };
+      });
+      saveState({ scope: 'shopping' }); closeShopItemModal(); renderApp(); showToast('已更新');
+    }
+    function deleteShopItemFromModal() {
+      const id = document.getElementById('edit-shop-id').value;
+      appState.shopping.items = appState.shopping.items.filter(i => i.id !== id);
+      saveState({ scope: 'shopping' }); closeShopItemModal(); renderApp(); showToast('已刪除');
+    }
+
+    // Expenses & Split helpers
+    const EXPENSE_MEMBERS = ['Desiree', 'Angeli', 'Linglee'];
+    const BASE_EXPENSE_CATEGORIES = ['餐飲', '交通', '購物', '住宿', '門票／體驗'];
+
+    function getExpenseCategoryOptions(includeRepay = false) {
+      ensureExpenseDraftState();
+      const custom = Array.isArray(appState.expenses.customCategories) ? appState.expenses.customCategories : [];
+      const list = [...BASE_EXPENSE_CATEGORIES, ...custom.filter(c => c && c !== '其他' && !BASE_EXPENSE_CATEGORIES.includes(c)), '其他'];
+      if (includeRepay && !list.includes('還款')) list.push('還款');
+      return Array.from(new Set(list));
+    }
+
+    function ensureExpenseDraftState() {
+      if (!appState.expenses || typeof appState.expenses !== 'object') {
+        appState.expenses = {
+          items: [], customCategories: [], draftTitle: '', draftAmount: '', draftCurrency: 'JPY',
+          draftRate: '', draftPaidBy: 'Desiree', draftCategory: '餐飲', draftDate: '3/1/2027',
+          draftSplitBetween: [...EXPENSE_MEMBERS], draftNote: '', repayDrafts: {}
+        };
+      }
+      if (!Array.isArray(appState.expenses.items)) appState.expenses.items = [];
+      if (!Array.isArray(appState.expenses.customCategories)) appState.expenses.customCategories = [];
+      if (!Array.isArray(appState.expenses.draftSplitBetween) || !appState.expenses.draftSplitBetween.length) appState.expenses.draftSplitBetween = [...EXPENSE_MEMBERS];
+      if (!appState.expenses.repayDrafts || typeof appState.expenses.repayDrafts !== 'object') appState.expenses.repayDrafts = {};
+      if (appState.expenses.draftRate === undefined) appState.expenses.draftRate = '';
+      if (!appState.expenses.draftDate) appState.expenses.draftDate = '3/1/2027';
+      if (!appState.expenses.draftCategory) appState.expenses.draftCategory = '餐飲';
+    }
+
+    let activeDateBubbleTarget = 'draft';
+    function parseDateParts(raw) {
+      const str = String(raw || '').trim();
+      const parts = str.split(/[\/\-]/).map(s => parseInt(s, 10)).filter(n => !isNaN(n));
+      if (parts.length === 3) {
+        if (parts[2] >= 1000) return { day: parts[0], month: parts[1], year: parts[2] };
+        if (parts[0] >= 1000) return { day: parts[2], month: parts[1], year: parts[0] };
+        return { day: parts[0], month: parts[1], year: 2000 + parts[2] };
+      }
+      if (parts.length === 2) return { day: parts[0], month: parts[1], year: 2027 };
+      return { day: 3, month: 1, year: 2027 };
+    }
+    function openDateBubble(target) {
+      activeDateBubbleTarget = target || 'draft';
+      const currentVal = activeDateBubbleTarget === 'edit'
+        ? (document.getElementById('edit-exp-date')?.value || '3/1/2027')
+        : (appState.expenses.draftDate || '3/1/2027');
+      const p = parseDateParts(currentVal);
+      document.getElementById('date-bubble-day').value = p.day;
+      document.getElementById('date-bubble-month').value = p.month;
+      document.getElementById('date-bubble-year').value = p.year;
+      document.getElementById('date-bubble-modal').classList.remove('hidden');
+    }
+    function closeDateBubble() { document.getElementById('date-bubble-modal').classList.add('hidden'); }
+    function setDateBubblePreset(d, m, y) {
+      document.getElementById('date-bubble-day').value = d;
+      document.getElementById('date-bubble-month').value = m;
+      document.getElementById('date-bubble-year').value = y;
+    }
+    function confirmDateBubble() {
+      const d = Math.min(31, Math.max(1, parseInt(document.getElementById('date-bubble-day').value, 10) || 1));
+      const m = Math.min(12, Math.max(1, parseInt(document.getElementById('date-bubble-month').value, 10) || 1));
+      const y = Math.min(2099, Math.max(2000, parseInt(document.getElementById('date-bubble-year').value, 10) || 2027));
+      const formatted = `${d}/${m}/${y}`;
+      if (activeDateBubbleTarget === 'edit') {
+        const hidden = document.getElementById('edit-exp-date');
+        const label = document.getElementById('edit-exp-date-label');
+        if (hidden) hidden.value = formatted;
+        if (label) label.textContent = formatted;
+      } else {
+        appState.expenses.draftDate = formatted;
+        saveState({ skipCloud: true });
+        renderApp();
+      }
+      closeDateBubble();
+    }
+
+    let activeCategoryTarget = 'draft';
+    let previousCategoryValue = '餐飲';
+    function deleteCustomExpenseCategory(catName) {
+      ensureExpenseDraftState();
+      const targetCat = normalizeExpenseCategoryName(catName || '');
+      if (!targetCat || BASE_EXPENSE_CATEGORIES.includes(targetCat) || targetCat === '其他' || targetCat === '還款') {
+        return showToast('預設分類無法刪除');
+      }
+      const inUseCount = (appState.expenses.items || []).filter(i => normalizeExpenseCategoryName(i.category) === targetCat).length;
+      if (inUseCount > 0) {
+        const ok = confirm(`有 ${inUseCount} 筆帳目使用「${targetCat}」。刪除後會將這些帳目改為「其他」，確定刪除？`);
+        if (!ok) return;
+        appState.expenses.items = appState.expenses.items.map(i =>
+          normalizeExpenseCategoryName(i.category) === targetCat ? { ...i, category: '其他' } : i
+        );
+      }
+      appState.expenses.customCategories = (appState.expenses.customCategories || []).filter(c => c !== targetCat);
+      if (appState.expenses.draftCategory === targetCat) {
+        appState.expenses.draftCategory = '餐飲';
+      }
+      saveState({ scope: 'expenses' });
+      renderApp();
+      showToast(`已刪除自訂分類「${targetCat}」`);
+    }
+
+    function handleCategoryChange(target, value) {
+      activeCategoryTarget = target || 'draft';
+      if (value === '其他') {
+        const input = document.getElementById('custom-category-input');
+        if (input) input.value = '';
+        document.getElementById('custom-category-bubble-modal').classList.remove('hidden');
+        setTimeout(() => input && input.focus(), 50);
+        return;
+      }
+      if (target === 'edit') {
+        previousCategoryValue = value;
+      } else {
+        appState.expenses.draftCategory = value;
+        previousCategoryValue = value;
+        saveState({ skipCloud: true });
+      }
+    }
+    function cancelCustomCategoryBubble() {
+      document.getElementById('custom-category-bubble-modal').classList.add('hidden');
+      if (activeCategoryTarget === 'edit') {
+        const sel = document.getElementById('edit-exp-category');
+        if (sel) sel.value = previousCategoryValue || '餐飲';
+      } else {
+        appState.expenses.draftCategory = previousCategoryValue || '餐飲';
+        renderApp();
+      }
+    }
+    function confirmCustomCategoryBubble() {
+      ensureExpenseDraftState();
+      const input = document.getElementById('custom-category-input');
+      const newCat = (input?.value || '').trim();
+      if (!newCat) return showToast('請先輸入新分類名稱');
+      if (newCat === '其他') return showToast('請輸入其他分類名稱');
+      if (!BASE_EXPENSE_CATEGORIES.includes(newCat) && !appState.expenses.customCategories.includes(newCat)) {
+        appState.expenses.customCategories.push(newCat);
+      }
+      if (activeCategoryTarget === 'edit') {
+        const sel = document.getElementById('edit-exp-category');
+        if (sel) {
+          sel.innerHTML = getExpenseCategoryOptions(true).map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+          sel.value = newCat;
+        }
+        previousCategoryValue = newCat;
+      } else {
+        appState.expenses.draftCategory = newCat;
+        previousCategoryValue = newCat;
+        renderApp();
+      }
+      saveState({ scope: 'expenses' });
+      document.getElementById('custom-category-bubble-modal').classList.add('hidden');
+      showToast(`已新增分類「${newCat}」`);
+    }
+
+    function toggleExpenseSplitMember(member) {
+      ensureExpenseDraftState();
+      const set = new Set(appState.expenses.draftSplitBetween);
+      if (set.has(member)) { if (set.size > 1) set.delete(member); } else { set.add(member); }
+      appState.expenses.draftSplitBetween = EXPENSE_MEMBERS.filter(m => set.has(m));
+      renderApp();
+    }
+
+    function addExpenseItem() {
+      ensureExpenseDraftState();
+      const exp = appState.expenses;
+      const title = (exp.draftTitle || '').trim();
+      const amount = parseFloat(exp.draftAmount);
+      if (!title) return showToast('請先輸入項目名稱');
+      if (isNaN(amount) || amount <= 0) return showToast('請輸入有效金額');
+
+      const parsedDraftRate = parseFloat(exp.draftRate);
+      const rateAtEntry = (!isNaN(parsedDraftRate) && parsedDraftRate > 0)
+        ? parsedDraftRate
+        : (parseFloat(appState.currency?.rateJpyToHkd) || 0.052);
+      const cat = normalizeExpenseCategoryName(exp.draftCategory || '餐飲');
+      exp.items.unshift({
+        id: `exp-${Date.now()}`,
+        date: exp.draftDate || '3/1/2027',
+        category: cat,
+        title,
+        paidBy: exp.draftPaidBy || 'Desiree',
+        amount,
+        currency: exp.draftCurrency === 'HKD' ? 'HKD' : 'JPY',
+        rateUsed: rateAtEntry,
+        splitBetween: [...exp.draftSplitBetween],
+        isRepayment: cat === '還款',
+        note: (exp.draftNote || '').trim(),
+        createdAt: Date.now()
+      });
+      exp.draftTitle = ''; exp.draftAmount = ''; exp.draftNote = ''; exp.draftRate = '';
+      saveState({ scope: 'expenses' }); renderApp(); showToast('已新增帳目');
+    }
+
+    function openRepayInput(fromMember, toMember, defaultAmount) {
+      ensureExpenseDraftState();
+      const key = `${fromMember}->${toMember}`;
+      if (appState.expenses.repayDrafts[key] === undefined) {
+        appState.expenses.repayDrafts[key] = Number(defaultAmount).toFixed(1);
+      }
+      renderApp();
+    }
+    function cancelRepayInput(fromMember, toMember) {
+      ensureExpenseDraftState();
+      delete appState.expenses.repayDrafts[`${fromMember}->${toMember}`];
+      renderApp();
+    }
+    function settleDebtTransfer(fromMember, toMember, fallbackAmount) {
+      ensureExpenseDraftState();
+      const key = `${fromMember}->${toMember}`;
+      const inputEl = document.getElementById(`repay-amt-${fromMember}-${toMember}`);
+      const rawVal = inputEl ? parseFloat(inputEl.value) : parseFloat(appState.expenses.repayDrafts[key]);
+      const rounded = Math.round((isNaN(rawVal) ? Number(fallbackAmount) : rawVal) * 100) / 100;
+      if (!(rounded > 0)) return showToast('請輸入有效的還款金額');
+      const today = new Date();
+      appState.expenses.items.unshift({
+        id: `repay-${Date.now()}`,
+        date: `${today.getDate()}/${today.getMonth() + 1}/${today.getFullYear()}`,
+        category: '還款',
+        title: `${fromMember} 還款給 ${toMember}`,
+        paidBy: fromMember,
+        amount: rounded,
+        currency: 'HKD',
+        rateUsed: 1,
+        splitBetween: [toMember],
+        isRepayment: true,
+        note: '還款',
+        createdAt: Date.now()
+      });
+      delete appState.expenses.repayDrafts[key];
+      saveState({ scope: 'expenses' }); renderApp(); showToast(`已記錄 ${fromMember} 還款 HK$${rounded.toFixed(1)} 給 ${toMember}`);
+    }
+
+    let editingExpenseSplit = [...EXPENSE_MEMBERS];
+    function renderEditExpenseSplitButtons() {
+      const box = document.getElementById('edit-exp-split-box');
+      if (!box) return;
+      box.innerHTML = EXPENSE_MEMBERS.map(m => {
+        const active = editingExpenseSplit.includes(m);
+        return `<button type="button" onclick="toggleEditExpenseSplit('${m}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold border transition ${active ? 'bg-[#8A5A2B] text-white border-[#6E461F]' : 'bg-[#F7F1EA] text-[#6E5543] border-[#D8C2AA]'}">${m}</button>`;
+      }).join('');
+    }
+    function toggleEditExpenseSplit(member) {
+      const set = new Set(editingExpenseSplit);
+      if (set.has(member)) { if (set.size > 1) set.delete(member); } else { set.add(member); }
+      editingExpenseSplit = EXPENSE_MEMBERS.filter(m => set.has(m));
+      renderEditExpenseSplitButtons();
+    }
+    function openExpenseEditModal(id) {
+      ensureExpenseDraftState();
+      const item = appState.expenses.items.find(i => i.id === id); if (!item) return;
+      const dateVal = item.date || '3/1/2027';
+      const catVal = normalizeExpenseCategoryName(item.category || '餐飲');
+      if (!BASE_EXPENSE_CATEGORIES.includes(catVal) && catVal !== '其他' && catVal !== '還款' && !appState.expenses.customCategories.includes(catVal)) {
+        appState.expenses.customCategories.push(catVal);
+      }
+      document.getElementById('edit-exp-id').value = item.id;
+      document.getElementById('edit-exp-date').value = dateVal;
+      document.getElementById('edit-exp-date-label').textContent = dateVal;
+      const catSel = document.getElementById('edit-exp-category');
+      catSel.innerHTML = getExpenseCategoryOptions(true).map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      catSel.value = catVal;
+      previousCategoryValue = catVal;
+      document.getElementById('edit-exp-title').value = item.title || '';
+      document.getElementById('edit-exp-paidby').value = item.paidBy || 'Desiree';
+      document.getElementById('edit-exp-currency').value = item.currency === 'HKD' ? 'HKD' : 'JPY';
+      document.getElementById('edit-exp-amount').value = item.amount ?? '';
+      document.getElementById('edit-exp-rate').value = item.rateUsed ?? (parseFloat(appState.currency?.rateJpyToHkd) || 0.052);
+      editingExpenseSplit = Array.isArray(item.splitBetween) && item.splitBetween.length ? [...item.splitBetween] : [...EXPENSE_MEMBERS];
+      renderEditExpenseSplitButtons();
+      document.getElementById('expense-edit-modal').classList.remove('hidden');
+    }
+    function closeExpenseEditModal() { document.getElementById('expense-edit-modal').classList.add('hidden'); }
+    function saveExpenseFromModal() {
+      ensureExpenseDraftState();
+      const id = document.getElementById('edit-exp-id').value;
+      const title = (document.getElementById('edit-exp-title').value || '').trim();
+      const amount = parseFloat(document.getElementById('edit-exp-amount').value);
+      const rateUsed = parseFloat(document.getElementById('edit-exp-rate').value);
+      if (!id || !title) return showToast('請輸入項目名稱');
+      if (isNaN(amount) || amount <= 0) return showToast('請輸入有效金額');
+      const category = normalizeExpenseCategoryName(document.getElementById('edit-exp-category').value || '其他');
+      appState.expenses.items = appState.expenses.items.map(i => i.id === id ? {
+        ...i,
+        date: (document.getElementById('edit-exp-date').value || '3/1/2027').trim(),
+        category,
+        title,
+        paidBy: document.getElementById('edit-exp-paidby').value || 'Desiree',
+        currency: document.getElementById('edit-exp-currency').value === 'HKD' ? 'HKD' : 'JPY',
+        amount,
+        rateUsed: !isNaN(rateUsed) && rateUsed > 0 ? rateUsed : (i.rateUsed || parseFloat(appState.currency?.rateJpyToHkd) || 0.052),
+        splitBetween: [...editingExpenseSplit],
+        isRepayment: category === '還款'
+      } : i);
+      saveState({ scope: 'expenses' }); closeExpenseEditModal(); renderApp(); showToast('已更新帳目');
+    }
+    function deleteExpenseFromModal() {
+      const id = document.getElementById('edit-exp-id').value; if (!id) return;
+      appState.expenses.items = appState.expenses.items.filter(i => i.id !== id);
+      saveState({ scope: 'expenses' }); closeExpenseEditModal(); renderApp(); showToast('已刪除帳目');
+    }
+
+    function computeSimplifiedTransfers(balances) {
+      const debtors = [], creditors = [];
+      balances.forEach(b => {
+        if (b.net < -0.05) debtors.push({ member: b.member, amount: -b.net });
+        else if (b.net > 0.05) creditors.push({ member: b.member, amount: b.net });
+      });
+      debtors.sort((a, b) => b.amount - a.amount);
+      creditors.sort((a, b) => b.amount - a.amount);
+      const transfers = [];
+      let i = 0, j = 0;
+      while (i < debtors.length && j < creditors.length) {
+        const pay = Math.min(debtors[i].amount, creditors[j].amount);
+        if (pay > 0.05) transfers.push({ from: debtors[i].member, to: creditors[j].member, amount: pay });
+        debtors[i].amount -= pay; creditors[j].amount -= pay;
+        if (debtors[i].amount <= 0.05) i++;
+        if (creditors[j].amount <= 0.05) j++;
+      }
+      return transfers;
+    }
+
+    function computeExpenseSummary(items, fallbackRate) {
+      const defRate = parseFloat(fallbackRate) || 0.052;
+      const paidHkd = {}, owedHkd = {}, personalSpendHkd = {}, memberCategoryTotals = {};
+      const allCats = getExpenseCategoryOptions(false);
+      EXPENSE_MEMBERS.forEach(m => {
+        paidHkd[m] = 0; owedHkd[m] = 0; personalSpendHkd[m] = 0; memberCategoryTotals[m] = {};
+        allCats.forEach(c => { memberCategoryTotals[m][c] = 0; });
+      });
+      let totalExpenseHkd = 0;
+      const rows = (items || []).map(item => {
+        const amt = parseFloat(item.amount) || 0;
+        const isHkd = item.currency === 'HKD';
+        const rateUsed = parseFloat(item.rateUsed) || defRate;
+        const hkd = isHkd ? amt : amt * rateUsed;
+        const split = Array.isArray(item.splitBetween) && item.splitBetween.length ? item.splitBetween : EXPENSE_MEMBERS;
+        const perPerson = hkd / split.length;
+        const catKey = normalizeExpenseCategoryName(item.category || '其他');
+        const isRepayment = Boolean(item.isRepayment || catKey === '還款');
+        if (!isRepayment) {
+          totalExpenseHkd += hkd;
+          split.forEach(m => {
+            if (personalSpendHkd[m] !== undefined) {
+              personalSpendHkd[m] += perPerson;
+              memberCategoryTotals[m][catKey] = (memberCategoryTotals[m][catKey] || 0) + perPerson;
+            }
+          });
+        }
+        if (paidHkd[item.paidBy] !== undefined) paidHkd[item.paidBy] += hkd;
+        split.forEach(m => { if (owedHkd[m] !== undefined) owedHkd[m] += perPerson; });
+        return { ...item, category: catKey, rateUsed, hkd, perPerson, split, isRepayment };
+      });
+      const balances = EXPENSE_MEMBERS.map(m => ({ member: m, paid: paidHkd[m], owed: owedHkd[m], personalSpend: personalSpendHkd[m], net: paidHkd[m] - owedHkd[m] }));
+      const transfers = computeSimplifiedTransfers(balances);
+      return { totalExpenseHkd, rows, balances, transfers, memberCategoryTotals };
+    }
+
+    // 支出統計分頁
+    let statsMemberFilter = 'all';
+    function renderStatsTab() {
+      ensureExpenseDraftState();
+      const summary = computeExpenseSummary(appState.expenses.items, appState.currency?.rateJpyToHkd);
+      const tabs = [{ key: 'all', label: '全部' }, ...EXPENSE_MEMBERS.map(m => ({ key: m, label: m }))];
+      const activeKey = tabs.some(t => t.key === statsMemberFilter) ? statsMemberFilter : 'all';
+
+      const selectedBal = activeKey === 'all'
+        ? { personalSpend: summary.totalExpenseHkd, paid: summary.totalExpenseHkd, net: 0 }
+        : (summary.balances.find(b => b.member === activeKey) || { personalSpend: 0, paid: 0, net: 0 });
+
+      const receivablePayableLabel = activeKey === 'all'
+        ? ''
+        : (selectedBal.net < -0.05 ? `${activeKey} 應付` : `${activeKey} 應收`);
+      const receivablePayableValue = Math.abs(selectedBal.net);
+
+      const allCats = Array.from(new Set([
+        ...getExpenseCategoryOptions(false),
+        ...summary.rows.filter(r => !r.isRepayment).map(r => r.category)
+      ]));
+
+      const catTotals = activeKey === 'all'
+        ? allCats.map(c => ({
+            category: c,
+            amount: summary.rows.filter(r => !r.isRepayment && r.category === c).reduce((s, r) => s + r.hkd, 0)
+          }))
+        : allCats.map(c => ({
+            category: c,
+            amount: (summary.memberCategoryTotals[activeKey] && summary.memberCategoryTotals[activeKey][c]) || 0
+          }));
+
+      const totalForView = catTotals.reduce((s, c) => s + c.amount, 0);
+      const sortedCats = catTotals.filter(c => c.amount > 0.01).sort((a, b) => b.amount - a.amount);
+
+      return `
+        <section class="rounded-3xl bg-[#FCFBF9] border border-[#E2D3C2] p-4 shadow-2xs space-y-3 text-xs">
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="text-[10px] font-mono font-bold uppercase text-[#6E5239]">EXPENSE STATS</span>
+              <h2 class="font-serif text-base font-bold text-[#3A2B22]">支出統計</h2>
+            </div>
+            <span class="text-[10px] text-[#7A5E4A]">資料來自記帳頁</span>
+          </div>
+
+          <div class="grid grid-cols-4 gap-1.5 bg-[#F4ECE3] p-1 rounded-2xl">
+            ${tabs.map(t => `
+              <button type="button" onclick="statsMemberFilter='${t.key}'; renderApp();"
+                class="py-2 px-1 rounded-xl text-xs font-bold transition ${activeKey === t.key ? 'bg-[#6E5239] text-white' : 'text-[#6E5543]'}">${t.label}</button>
+            `).join('')}
+          </div>
+
+          <div class="${activeKey === 'all' ? 'grid grid-cols-1 gap-2' : 'grid grid-cols-2 gap-2'}">
+            <div class="rounded-2xl bg-[#F7F1EA] border border-[#E4D5C5] p-3">
+              <div class="text-[10px] text-[#7A5E4A]">${activeKey === 'all' ? '全員個人支出總計' : `${activeKey} 個人支出`}</div>
+              <div class="font-mono text-base font-extrabold text-[#3A2B22] mt-0.5">HK$${selectedBal.personalSpend.toFixed(2)}</div>
+            </div>
+            ${activeKey !== 'all' ? `
+              <div class="rounded-2xl bg-[#F7F1EA] border border-[#E4D5C5] p-3">
+                <div class="text-[10px] text-[#7A5E4A]">${escapeHtml(receivablePayableLabel)}</div>
+                <div class="font-mono text-base font-extrabold ${selectedBal.net < -0.05 ? 'text-[#9E4730]' : 'text-[#8A5A2B]'} mt-0.5">HK$${receivablePayableValue.toFixed(2)}</div>
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="space-y-2 pt-1">
+            <div class="font-bold text-[#5C4033]">分類支出</div>
+            ${sortedCats.length ? sortedCats.map(c => {
+              const pct = totalForView > 0 ? (c.amount / totalForView) * 100 : 0;
+              return `
+                <div class="space-y-1">
+                  <div class="flex items-center justify-between text-[11px]">
+                    <span class="font-bold text-[#3A2B22]">${escapeHtml(c.category)}</span>
+                    <span class="font-mono text-[#6E5543]">HK$${c.amount.toFixed(1)} (${pct.toFixed(0)}%)</span>
+                  </div>
+                  <div class="w-full h-2 rounded-full bg-[#EFE3D5] overflow-hidden">
+                    <div class="h-full rounded-full bg-[#6E5239]" style="width:${pct.toFixed(1)}%"></div>
+                  </div>
+                </div>
+              `;
+            }).join('') : `<div class="rounded-2xl border border-dashed border-[#D5C0A9] bg-[#F7F1EA] p-4 text-center text-[#856B58]">目前沒有分類支出紀錄</div>`}
+          </div>
+        </section>
+      `;
+    }
+
+    // 記帳頁（完整實作）
+    function renderSettleTab() {
+      ensureExpenseDraftState();
+      const exp = appState.expenses;
+      const summary = computeExpenseSummary(exp.items, appState.currency?.rateJpyToHkd);
+      const categoryOptions = getExpenseCategoryOptions(false);
+      const currentDraftCat = categoryOptions.includes(exp.draftCategory) ? exp.draftCategory : '餐飲';
+      const defaultRate = parseFloat(appState.currency?.rateJpyToHkd) || 0.052;
+
+      return `
+        <section class="rounded-3xl bg-[#FCFBF9] border border-[#E2D3C2] p-4 shadow-2xs space-y-3 text-xs">
+          <div class="flex items-center justify-between">
+            <h2 class="font-serif text-base font-bold text-[#3A2B22]">記帳與分帳</h2>
+            <span class="text-[10px] font-mono text-[#7A5E4A]">1 JPY = ${escapeHtml(String(defaultRate))} HKD</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            ${summary.balances.map(b => {
+              const isPos = b.net >= 0.05;
+              const isNeg = b.net <= -0.05;
+              return `
+                <div class="rounded-2xl bg-[#F7F1EA] border border-[#E4D5C5] p-2.5 space-y-0.5">
+                  <div class="font-bold text-[#3A2B22] truncate">${escapeHtml(b.member)}</div>
+                  <div class="text-[10px] text-[#7A5E4A]">已付 HK$${b.paid.toFixed(0)}</div>
+                  <div class="text-[10px] text-[#7A5E4A]">應付 HK$${b.owed.toFixed(0)}</div>
+                  <div class="font-mono text-[11px] font-extrabold pt-0.5 ${isPos ? 'text-[#5C4033]' : isNeg ? 'text-[#9E4730]' : 'text-[#6E5543]'}">
+                    ${isPos ? `+HK$${b.net.toFixed(1)}` : isNeg ? `-HK$${Math.abs(b.net).toFixed(1)}` : '已結清'}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="rounded-2xl bg-[#FAF1E3] border border-dashed border-[#DEC7A6] p-3 space-y-2">
+            <div class="font-bold text-[#6B431D]">Debts</div>
+            ${summary.transfers.length ? `
+              <div class="space-y-1.5">
+                ${summary.transfers.map(t => {
+                  const key = `${t.from}->${t.to}`;
+                  const isEditing = exp.repayDrafts && exp.repayDrafts[key] !== undefined;
+                  const draftAmt = isEditing ? exp.repayDrafts[key] : t.amount.toFixed(1);
+                  return `
+                    <div class="flex flex-wrap items-center justify-between gap-2 bg-[#FCFBF9] border border-[#E4D5C5] rounded-xl px-2.5 py-2">
+                      <div class="min-w-0">
+                        <span class="font-bold text-[#9E4730]">${escapeHtml(t.from)}</span>
+                        <span class="text-[#7A5E4A] mx-1">→ 付給</span>
+                        <span class="font-bold text-[#5C4033]">${escapeHtml(t.to)}</span>
+                        <span class="font-mono font-extrabold text-[#3A2B22] ml-1.5">剩餘 HK$${t.amount.toFixed(1)}</span>
+                      </div>
+                      <div class="flex items-center gap-1.5 shrink-0">
+                        ${isEditing ? `
+                          <input type="number" inputmode="decimal" id="repay-amt-${escapeHtml(t.from)}-${escapeHtml(t.to)}"
+                            value="${escapeHtml(String(draftAmt))}" step="0.1" min="0.1"
+                            oninput="appState.expenses.repayDrafts['${escapeHtml(key)}']=this.value;"
+                            class="w-20 px-2 py-1 rounded-lg bg-[#F7F1EA] border border-[#D8C2AA] font-mono text-[11px] font-bold text-right text-[#3A2B22]" />
+                          <button type="button" onclick="settleDebtTransfer('${escapeHtml(t.from)}','${escapeHtml(t.to)}',${t.amount})"
+                            class="px-2.5 py-1 rounded-lg bg-[#8A5A2B] hover:bg-[#6E461F] text-white font-bold transition">確認還款</button>
+                          <button type="button" onclick="cancelRepayInput('${escapeHtml(t.from)}','${escapeHtml(t.to)}')"
+                            class="px-2 py-1 rounded-lg bg-[#F2EAE1] text-[#5C4033] font-bold">取消</button>
+                        ` : `
+                          <button type="button" onclick="openRepayInput('${escapeHtml(t.from)}','${escapeHtml(t.to)}',${t.amount})"
+                            class="px-2.5 py-1 rounded-lg bg-[#EFE3D5] hover:bg-[#E2D1BC] text-[#6B431D] font-bold transition">記錄還款</button>
+                        `}
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            ` : `<div class="text-[11px] text-[#7A5E4A]">目前沒有待結清款項 🎉</div>`}
+          </div>
+
+          <!-- 新增帳目表單 -->
+          <div class="rounded-2xl bg-[#F7F1EA] border border-[#E4D5C5] p-3 space-y-2.5">
+            <div class="font-bold text-[#5C4033]">新增支出</div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="openDateBubble('draft')"
+                class="px-3 py-2 rounded-xl bg-[#FCFBF9] hover:bg-[#EFE3D5] border border-[#D8C2AA] text-[#3A2B22] font-mono font-bold flex items-center justify-between transition">
+                <span>${escapeHtml(exp.draftDate || '3/1/2027')}</span>
+                <span>📅</span>
+              </button>
+              <div class="flex items-center gap-1.5 min-w-0">
+                <select onchange="handleCategoryChange('draft', this.value)"
+                  class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-[#FCFBF9] border border-[#D8C2AA] text-[#3A2B22]">
+                  ${categoryOptions.map(c => `<option value="${escapeHtml(c)}" ${c === currentDraftCat ? 'selected' : ''}>${escapeHtml(c)}</option>`).join('')}
+                </select>
+                ${(exp.customCategories || []).includes(currentDraftCat) ? `
+                  <button type="button" onclick="deleteCustomExpenseCategory('${escapeHtml(currentDraftCat)}')" title="刪除自訂分類"
+                    class="w-9 h-9 rounded-xl bg-[#FBECE8] hover:bg-[#F5D8D0] border border-[#E5C6B5] text-[#9E4730] font-bold flex items-center justify-center shrink-0 transition">✕</button>
+                ` : ''}
+              </div>
+            </div>
+            <input type="text" value="${escapeHtml(exp.draftTitle || '')}" oninput="appState.expenses.draftTitle=this.value;"
+              placeholder="項目名稱（例：一蘭拉麵、南海電鐵）"
+              class="w-full px-3 py-2 rounded-xl bg-[#FCFBF9] border border-[#D8C2AA] text-[#3A2B22]" />
+            <div class="grid grid-cols-3 gap-2">
+              <select onchange="appState.expenses.draftPaidBy=this.value;"
+                class="px-2.5 py-2 rounded-xl bg-[#FCFBF9] border border-[#D8C2AA] text-[#3A2B22]">
+                ${EXPENSE_MEMBERS.map(m => `<option value="${m}" ${m === exp.draftPaidBy ? 'selected' : ''}>${m} 付</option>`).join('')}
+              </select>
+              <select onchange="appState.expenses.draftCurrency=this.value;"
+                class="px-2.5 py-2 rounded-xl bg-[#FCFBF9] border border-[#D8C2AA] text-[#3A2B22] font-mono font-bold">
+                <option value="JPY" ${exp.draftCurrency === 'JPY' ? 'selected' : ''}>JPY</option>
+                <option value="HKD" ${exp.draftCurrency === 'HKD' ? 'selected' : ''}>HKD</option>
+              </select>
+              <input type="number" inputmode="decimal" value="${escapeHtml(exp.draftAmount || '')}" oninput="appState.expenses.draftAmount=this.value;"
+                placeholder="金額"
+                class="px-2.5 py-2 rounded-xl bg-[#FCFBF9] border border-[#D8C2AA] text-[#3A2B22] font-mono" />
+            </div>
+            <div class="flex items-center gap-2">
+              <input type="text" value="${escapeHtml(exp.draftNote || '')}" oninput="appState.expenses.draftNote=this.value;"
+                placeholder="備註(選填)"
+                class="flex-1 min-w-0 px-2.5 py-2 rounded-xl bg-[#FCFBF9] border border-[#D8C2AA] text-[#3A2B22]" />
+              <div class="w-44 sm:w-48 shrink-0 flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-[#FCFBF9] border border-[#D8C2AA]">
+                <span class="text-[10px] tracking-tight font-mono font-bold text-[#7A5E4A] whitespace-nowrap shrink-0">匯率</span>
+                <input type="number" step="0.0001" min="0.0001" value="${escapeHtml(exp.draftRate || '')}" oninput="appState.expenses.draftRate=this.value;"
+                  placeholder="${defaultRate}"
+                  class="w-full min-w-0 bg-transparent text-[#3A2B22] font-mono text-right focus:outline-none" />
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2 flex-wrap pt-0.5">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[11px] text-[#7A5E4A] font-bold">分攤：</span>
+                ${EXPENSE_MEMBERS.map(m => {
+                  const active = exp.draftSplitBetween.includes(m);
+                  return `<button type="button" onclick="toggleExpenseSplitMember('${m}')"
+                    class="px-2.5 py-1 rounded-full text-[11px] font-bold border transition ${active ? 'bg-[#8A5A2B] text-white border-[#6E461F]' : 'bg-[#FCFBF9] text-[#6E5543] border-[#D8C2AA]'}">${m}</button>`;
+                }).join('')}
+              </div>
+              <button type="button" onclick="addExpenseItem()"
+                class="px-4 py-2 rounded-xl bg-[#8A5A2B] hover:bg-[#6E461F] text-white font-bold transition">＋ 記帳</button>
+            </div>
+          </div>
+
+          <!-- 帳目明細 -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-[#5C4033]">帳目明細 (${summary.rows.length})</span>
+              <span class="font-mono text-[11px] text-[#7A5E4A]">總支出 HK$${summary.totalExpenseHkd.toFixed(1)}</span>
+            </div>
+            ${summary.rows.length ? summary.rows.map(r => `
+              <article onclick="openExpenseEditModal('${escapeHtml(r.id)}')"
+                class="rounded-2xl bg-[#F7F1EA] hover:bg-[#EFE7DC] border border-[#E4D5C5] px-3.5 py-2.5 flex items-center justify-between gap-2 cursor-pointer transition">
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-[10px] font-mono text-[#7A5E4A]">${escapeHtml(r.date || '')}</span>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${r.isRepayment ? 'bg-[#E3EDE7] text-[#3F5949]' : 'bg-[#EFE3D5] text-[#6F4E37]'}">${escapeHtml(r.category)}</span>
+                    <span class="text-xs font-bold text-[#3A2B22] truncate">${escapeHtml(r.title)}</span>
+                  </div>
+                  <div class="text-[10px] text-[#7A5E4A] mt-0.5">
+                    ${escapeHtml(r.paidBy)} 付 · 分攤：${escapeHtml(r.split.join(', '))}
+                    ${r.currency === 'JPY' ? ` · @${r.rateUsed}` : ''}
+                  </div>
+                </div>
+                <div class="text-right shrink-0">
+                  <div class="font-mono text-xs font-extrabold text-[#3A2B22]">HK$${r.hkd.toFixed(1)}</div>
+                  <div class="font-mono text-[10px] text-[#7A5E4A]">${r.currency === 'JPY' ? `¥${Number(r.amount).toLocaleString()}` : `HK$${Number(r.amount).toFixed(1)}`}</div>
+                </div>
+              </article>
+            `).join('') : `<div class="rounded-2xl border border-dashed border-[#D5C0A9] bg-[#F7F1EA] p-5 text-center text-[#856B58]">還沒有記帳紀錄，在上方新增第一筆吧。</div>`}
+          </div>
+        </section>
+      `;
+    }
+
+    // 轉匯率分頁
+    let currencyLastEdited = 'jpy';
+    function onCurrencyJpyInput(val) {
+      currencyLastEdited = 'jpy';
+      appState.currency.jpyInput = val;
+      const rate = parseFloat(appState.currency.rateJpyToHkd) || 0.052;
+      const n = parseFloat(val);
+      appState.currency.hkdInput = !isNaN(n) ? (n * rate).toFixed(2) : '';
+      saveState({ skipCloud: true });
+      syncCurrencyOutputsOnly();
+    }
+    function onCurrencyHkdInput(val) {
+      currencyLastEdited = 'hkd';
+      appState.currency.hkdInput = val;
+      const rate = parseFloat(appState.currency.rateJpyToHkd) || 0.052;
+      const n = parseFloat(val);
+      appState.currency.jpyInput = !isNaN(n) && rate > 0 ? Math.round(n / rate).toString() : '';
+      saveState({ skipCloud: true });
+      syncCurrencyOutputsOnly();
+    }
+    function onCurrencyRateInput(val) {
+      appState.currency.rateJpyToHkd = val;
+      const rate = parseFloat(val) || 0.052;
+      if (currencyLastEdited === 'hkd') {
+        const h = parseFloat(appState.currency.hkdInput);
+        appState.currency.jpyInput = !isNaN(h) && rate > 0 ? Math.round(h / rate).toString() : '';
+      } else {
+        const j = parseFloat(appState.currency.jpyInput);
+        appState.currency.hkdInput = !isNaN(j) ? (j * rate).toFixed(2) : '';
+      }
+      saveState({ scope: 'settings' });
+      syncCurrencyOutputsOnly();
+    }
+    function syncCurrencyOutputsOnly() {
+      const rate = parseFloat(appState.currency.rateJpyToHkd) || 0.052;
+      const jpyEl = document.getElementById('curr-jpy-input');
+      const hkdEl = document.getElementById('curr-hkd-input');
+      if (jpyEl && document.activeElement !== jpyEl) jpyEl.value = appState.currency.jpyInput || '';
+      if (hkdEl && document.activeElement !== hkdEl) hkdEl.value = appState.currency.hkdInput || '';
+      const badge = document.getElementById('curr-summary-text');
+      const j = parseFloat(appState.currency.jpyInput) || 0;
+      const h = parseFloat(appState.currency.hkdInput) || (j * rate);
+      if (badge) badge.textContent = `¥${j.toLocaleString()} ≈ HK$${Number(h).toFixed(2)}（匯率 ${rate}）`;
+    }
+    function applyQuickJpyPreset(amount) {
+      currencyLastEdited = 'jpy';
+      appState.currency.jpyInput = String(amount);
+      const rate = parseFloat(appState.currency.rateJpyToHkd) || 0.052;
+      appState.currency.hkdInput = (amount * rate).toFixed(2);
+      saveState({ skipCloud: true });
+      renderApp();
+    }
+
+    function renderCurrencyTab() {
+      const c = appState.currency || { jpyInput: '5000', hkdInput: '', rateJpyToHkd: '0.052' };
+      const rate = parseFloat(c.rateJpyToHkd) || 0.052;
+      const jpyNum = parseFloat(c.jpyInput);
+      const hkdVal = c.hkdInput !== '' && c.hkdInput !== undefined
+        ? c.hkdInput
+        : (!isNaN(jpyNum) ? (jpyNum * rate).toFixed(2) : '');
+      const presets = [500, 1000, 3000, 5000, 10000, 30000];
+
+      return `
+        <div class="min-h-[calc(100vh-8rem)] flex flex-col justify-center">
+          <section class="w-full rounded-3xl bg-[#FCFBF9] border border-[#E2D3C2] p-4 shadow-2xs space-y-3.5 text-xs">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-[10px] font-mono font-bold uppercase text-[#7A5234]">CURRENCY CONVERTER</span>
+                <h2 class="font-serif text-base font-bold text-[#3A2B22]">JPY ↔ HKD 匯率換算</h2>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-[#F3E8DC] text-[#7A5234] font-mono font-bold text-[11px]">1 JPY = ${escapeHtml(String(c.rateJpyToHkd))} HKD</span>
+            </div>
+
+            <div class="rounded-2xl bg-[#F7F1EA] border border-[#E4D5C5] p-3.5 space-y-3">
+              <div>
+                <label class="block font-bold text-[#5C4033] mb-1">日圓 (JPY ¥)</label>
+                <input id="curr-jpy-input" type="number" inputmode="decimal" value="${escapeHtml(c.jpyInput || '')}"
+                  oninput="onCurrencyJpyInput(this.value)" placeholder="輸入日圓"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-[#FCFBF9] border border-[#D8C2AA] text-[#3A2B22] font-mono text-lg font-extrabold" />
+              </div>
+              <div class="flex justify-center text-[#8A6246] font-bold">⇅</div>
+              <div>
+                <label class="block font-bold text-[#5C4033] mb-1">港幣 (HKD $)</label>
+                <input id="curr-hkd-input" type="number" inputmode="decimal" value="${escapeHtml(String(hkdVal))}"
+                  oninput="onCurrencyHkdInput(this.value)" placeholder="輸入港幣"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-[#FCFBF9] border border-[#D8C2AA] text-[#3A2B22] font-mono text-lg font-extrabold" />
+              </div>
+            </div>
+
+            <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+              ${presets.map(amt => `
+                <button type="button" onclick="applyQuickJpyPreset(${amt})"
+                  class="px-3 py-1.5 rounded-full font-mono font-bold border shrink-0 transition ${Number(c.jpyInput) === amt ? 'bg-[#7A5234] text-white border-[#5F3E26]' : 'bg-[#F7F1EA] hover:bg-[#EFE3D5] text-[#5C4033] border-[#E2D3C2]'}">
+                  ¥${amt.toLocaleString()}
+                </button>
+              `).join('')}
+            </div>
+
+            <div class="rounded-2xl bg-[#FCFBF9] border border-dashed border-[#D8C2AA] p-3 flex items-center justify-between gap-2">
+              <label class="font-bold text-[#5C4033] shrink-0">自訂匯率（1 JPY = ? HKD）</label>
+              <input type="number" step="0.0001" min="0.0001" value="${escapeHtml(String(c.rateJpyToHkd || '0.052'))}"
+                oninput="onCurrencyRateInput(this.value)"
+                class="w-28 px-2.5 py-1.5 rounded-xl bg-[#F7F1EA] border border-[#D8C2AA] text-[#3A2B22] font-mono font-bold text-right" />
+            </div>
+
+            <div id="curr-summary-text" class="text-center font-mono font-bold text-[#6E5543]">
+              ¥${(isNaN(jpyNum) ? 0 : jpyNum).toLocaleString()} ≈ HK$${(parseFloat(hkdVal) || 0).toFixed(2)}（匯率 ${rate}）
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    // Google Sheet 雲端同步 Helpers
+    let cloudPushTimer = null;
+    let lastSyncedUpdatedAt = 0;
+    let lastLocalMutationAt = 0;
+    let pendingCloudScope = 'all';
+
+    function getSavedSheetUrl() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const fromQuery = (params.get('sheet') || '').trim();
+        if (fromQuery && /^https?:\/\//i.test(fromQuery)) {
+          localStorage.setItem(SHEET_URL_KEY, fromQuery);
+          return fromQuery;
+        }
+        return (localStorage.getItem(SHEET_URL_KEY) || '').trim();
+      } catch (e) { return ''; }
+    }
+    function updateSyncStatusBadge(text, tone = 'idle') {
+      const badge = document.getElementById('cloud-sync-status-badge');
+      if (!badge) return;
+      const tones = {
+        idle: 'bg-[#EFE3D5] text-[#6F4E37]',
+        ok: 'bg-[#E3EDE7] text-[#3F5949]',
+        warn: 'bg-[#FBECE8] text-[#9E4730]'
+      };
+      badge.className = `px-2 py-0.5 rounded-full text-[11px] font-bold ${tones[tone] || tones.idle}`;
+      badge.textContent = text;
+    }
+    function buildShareLinkWithSheet(url) {
+      const base = `${window.location.origin}${window.location.pathname}`;
+      if (!url) return base;
+      return `${base}?sheet=${encodeURIComponent(url)}`;
+    }
+    function openCloudSyncModal() {
+      const url = getSavedSheetUrl();
+      const input = document.getElementById('cloud-sheet-url-input');
+      if (input) input.value = url;
+      const preview = document.getElementById('cloud-share-link-preview');
+      if (preview) preview.textContent = buildShareLinkWithSheet(url);
+      updateSyncStatusBadge(url ? '已設定 Web App' : '尚未連線', url ? 'ok' : 'idle');
+      document.getElementById('cloud-sync-modal').classList.remove('hidden');
+    }
+    function closeCloudSyncModal() { document.getElementById('cloud-sync-modal').classList.add('hidden'); }
+    function saveSheetUrlFromModal() {
+      const raw = (document.getElementById('cloud-sheet-url-input')?.value || '').trim();
+      if (raw && !/^https?:\/\//i.test(raw)) return showToast('請輸入有效的 http(s) 網址');
+      try { localStorage.setItem(SHEET_URL_KEY, raw); } catch (e) {}
+      const preview = document.getElementById('cloud-share-link-preview');
+      if (preview) preview.textContent = buildShareLinkWithSheet(raw);
+      updateSyncStatusBadge(raw ? '已連線' : '尚未連線', raw ? 'ok' : 'idle');
+      renderApp();
+      if (raw) { pullFromSheetNow(true); showToast('已儲存 Google Sheet 連線'); }
+      else showToast('已清除連線設定');
+    }
+    function clearSheetUrlFromModal() {
+      try { localStorage.removeItem(SHEET_URL_KEY); } catch (e) {}
+      const input = document.getElementById('cloud-sheet-url-input');
+      if (input) input.value = '';
+      const preview = document.getElementById('cloud-share-link-preview');
+      if (preview) preview.textContent = buildShareLinkWithSheet('');
+      updateSyncStatusBadge('尚未連線', 'idle');
+      renderApp();
+      showToast('已清除連線設定');
+    }
+    async function copyCloudShareLink() {
+      const url = getSavedSheetUrl();
+      const link = buildShareLinkWithSheet(url);
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(link);
+          showToast('已複製分享連結');
+          return;
+        }
+      } catch (e) {}
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = link;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('已複製分享連結');
+      } catch (e) { showToast('無法自動複製，請手動複製'); }
+    }
+    function mergeRemoteState(base, remote) {
+      const fallback = createDefaultState();
+      return {
+        ...fallback,
+        ...base,
+        ...remote,
+        tripTitle: '人嚟，打五十大阪',
+        coverPhoto: remote.coverPhoto || base.coverPhoto || DEFAULT_COVER_PHOTO,
+        metroMap: {
+          ...fallback.metroMap,
+          ...(base.metroMap || {}),
+          ...(remote.metroMap || {}),
+          image: remote.metroMap?.image || base.metroMap?.image || DEFAULT_METRO_MAP
+        },
+        days: Array.isArray(remote.days) && remote.days.length
+          ? remote.days.map((rd, idx) => {
+              const bd = base.days[idx] || {};
+              const bTime = Date.parse(bd.tempUpdatedAt || '') || 0;
+              const rTime = Date.parse(rd.tempUpdatedAt || '') || 0;
+              const useLocalJma = bd.tempSource === 'JMA' && bTime >= rTime;
+              return {
+                ...bd,
+                ...rd,
+                tempRange: useLocalJma ? bd.tempRange : (rd.tempRange || bd.tempRange),
+                tempSource: useLocalJma ? bd.tempSource : (rd.tempSource || bd.tempSource || ''),
+                tempUpdatedAt: useLocalJma ? bd.tempUpdatedAt : (rd.tempUpdatedAt || bd.tempUpdatedAt || '')
+              };
+            })
+          : base.days,
+        shopping: {
+          ...fallback.shopping,
+          ...(base.shopping || {}),
+          ...(remote.shopping || {}),
+          categories: Array.isArray(remote.shopping?.categories) && remote.shopping.categories.length
+            ? remote.shopping.categories
+            : (base.shopping?.categories || fallback.shopping.categories),
+          items: Array.isArray(remote.shopping?.items) ? remote.shopping.items : (base.shopping?.items || []),
+          activeList: base.shopping?.activeList || remote.shopping?.activeList || 'shared',
+          activeCategory: base.shopping?.activeCategory || remote.shopping?.activeCategory || '全部',
+          addExpanded: Boolean(base.shopping?.addExpanded)
+        },
+        expenses: {
+          ...fallback.expenses,
+          ...(base.expenses || {}),
+          ...(remote.expenses || {}),
+          customCategories: Array.from(new Set([
+            ...(Array.isArray(base.expenses?.customCategories) ? base.expenses.customCategories : []),
+            ...(Array.isArray(remote.expenses?.customCategories) ? remote.expenses.customCategories : [])
+          ])),
+          items: Array.isArray(remote.expenses?.items) ? remote.expenses.items : (base.expenses?.items || []),
+          draftTitle: base.expenses?.draftTitle ?? '',
+          draftAmount: base.expenses?.draftAmount ?? '',
+          draftNote: base.expenses?.draftNote ?? '',
+          draftRate: base.expenses?.draftRate ?? '',
+          repayDrafts: base.expenses?.repayDrafts || {}
+        },
+        currency: {
+          ...fallback.currency,
+          ...(base.currency || {}),
+          ...(remote.currency || {}),
+          jpyInput: base.currency?.jpyInput ?? remote.currency?.jpyInput ?? '5000',
+          hkdInput: base.currency?.hkdInput ?? remote.currency?.hkdInput ?? ''
+        },
+        jpcards: {
+          ...fallback.jpcards,
+          ...(base.jpcards || {}),
+          ...(remote.jpcards || {}),
+          categories: Array.isArray(remote.jpcards?.categories) && remote.jpcards.categories.length
+            ? remote.jpcards.categories
+            : (base.jpcards?.categories || fallback.jpcards.categories),
+          cards: Array.isArray(remote.jpcards?.cards)
+            ? remote.jpcards.cards.filter(c => c && !REMOVED_JP_CARD_IDS.has(c.id))
+            : (base.jpcards?.cards || []),
+          activeCategory: base.jpcards?.activeCategory || remote.jpcards?.activeCategory || '全部',
+          addExpanded: Boolean(base.jpcards?.addExpanded)
+        },
+        activeTab: base.activeTab,
+        selectedDayIndex: base.selectedDayIndex
+      };
+    }
+    async function pullFromSheetNow(showFeedback = false) {
+      const url = getSavedSheetUrl();
+      if (!url) { if (showFeedback) showToast('請先設定 Google Sheet 網址'); return; }
+      try {
+        const res = await fetch(url, { method: 'GET', cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        const remoteUpdatedAt = Number(data?.updatedAt || data?.state?.updatedAt || 0) || 0;
+        const remoteState = data?.state || data;
+        if (remoteState && Array.isArray(remoteState.days)) {
+          if (remoteUpdatedAt && remoteUpdatedAt === lastSyncedUpdatedAt && !showFeedback) {
+            updateSyncStatusBadge('已同步最新', 'ok');
+            return;
+          }
+          if (cloudPushTimer && Date.now() - lastLocalMutationAt < 2500 && !showFeedback) {
+            return;
+          }
+          appState = mergeRemoteState(appState, remoteState);
+          lastSyncedUpdatedAt = remoteUpdatedAt || Date.now();
+          saveState({ skipCloud: true });
+          renderApp();
+          updateSyncStatusBadge('已同步最新', 'ok');
+          if (showFeedback) showToast('已從 Sheet 拉取最新資料');
+        }
+      } catch (e) {
+        updateSyncStatusBadge('讀取失敗（本機快取）', 'warn');
+        if (showFeedback) showToast('無法連線 Sheet，保留本機資料');
+      }
+    }
+    async function pushFullStateToCloudNow(scope = 'all') {
+      const url = getSavedSheetUrl();
+      if (!url) return showToast('請先設定 Google Sheet 網址');
+      const stamp = Date.now();
+      try {
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'sync', scope, state: appState, updatedAt: stamp })
+        });
+        lastSyncedUpdatedAt = stamp;
+        updateSyncStatusBadge('已上傳', 'ok');
+        showToast('已上傳全部資料至 Sheet');
+      } catch (e) {
+        updateSyncStatusBadge('上傳失敗', 'warn');
+        showToast('上傳失敗，請檢查網址');
+      }
+    }
+    window.scheduleCloudPush = function (scope = 'all') {
+      const url = getSavedSheetUrl();
+      if (!url) return;
+      pendingCloudScope = scope || 'all';
+      lastLocalMutationAt = Date.now();
+      clearTimeout(cloudPushTimer);
+      cloudPushTimer = setTimeout(() => {
+        const sc = pendingCloudScope;
+        pendingCloudScope = 'all';
+        pushFullStateToCloudNow(sc);
+      }, 1200);
+    };
+
+
+    // JMA (日本氣象廳) Daily Temperature Updater
+    const JMA_AREA_BY_DAY = {
+      1: { code: '270000', label: '大阪' },
+      2: { code: '270000', label: '大阪' },
+      3: { code: '260000', label: '京都' },
+      4: { code: '290000', label: '奈良' },
+      5: { code: '270000', label: '大阪' },
+      6: { code: '270000', label: '大阪' },
+      7: { code: '270000', label: '大阪' }
+    };
+    let jmaSyncInProgress = false;
+
+    function parseDayDateToIso(dateLabel) {
+      const m = String(dateLabel || '').trim().match(/^(\d{1,2})\/(\d{1,2})$/);
+      if (!m) return '';
+      const dayNum = String(parseInt(m[1], 10)).padStart(2, '0');
+      const monthNum = String(parseInt(m[2], 10)).padStart(2, '0');
+      const year = (parseInt(m[2], 10) === 1) ? 2027 : 2026;
+      return `${year}-${monthNum}-${dayNum}`;
+    }
+
+    function extractJmaTempMap(jsonData) {
+      const map = {};
+      if (!Array.isArray(jsonData)) return map;
+      for (const block of jsonData) {
+        const seriesList = Array.isArray(block?.timeSeries) ? block.timeSeries : [];
+        for (const ts of seriesList) {
+          const times = Array.isArray(ts?.timeDefines) ? ts.timeDefines : [];
+          const areas = Array.isArray(ts?.areas) ? ts.areas : [];
+          const area = areas[0];
+          if (!area) continue;
+          const temps = Array.isArray(area.temps) ? area.temps : [];
+          const tempsMin = Array.isArray(area.tempsMin) ? area.tempsMin : [];
+          const tempsMax = Array.isArray(area.tempsMax) ? area.tempsMax : [];
+
+          if (tempsMin.length && tempsMax.length) {
+            times.forEach((t, idx) => {
+              const iso = String(t || '').slice(0, 10);
+              const minV = tempsMin[idx];
+              const maxV = tempsMax[idx];
+              if (iso && (minV !== '' || maxV !== '')) {
+                if (minV !== '' && maxV !== '' && minV !== undefined && maxV !== undefined) {
+                  map[iso] = `${minV}°C – ${maxV}°C`;
+                } else if (maxV !== '' && maxV !== undefined) {
+                  map[iso] = `最高 ${maxV}°C`;
+                } else if (minV !== '' && minV !== undefined) {
+                  map[iso] = `最低 ${minV}°C`;
+                }
+              }
+            });
+          } else if (temps.length) {
+            const byDate = {};
+            times.forEach((t, idx) => {
+              const iso = String(t || '').slice(0, 10);
+              const val = Number(temps[idx]);
+              if (!iso || Number.isNaN(val)) return;
+              if (!byDate[iso]) byDate[iso] = [];
+              byDate[iso].push(val);
+            });
+            Object.entries(byDate).forEach(([iso, vals]) => {
+              const minV = Math.min(...vals);
+              const maxV = Math.max(...vals);
+              map[iso] = minV === maxV ? `${maxV}°C` : `${minV}°C – ${maxV}°C`;
+            });
+          }
+        }
+      }
+      return map;
+    }
+
+    async function fetchJmaAreaTemps(areaCode) {
+      const url = `https://www.jma.go.jp/bosai/forecast/data/forecast/${areaCode}.json`;
+      const res = await fetch(url, { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const data = await res.json();
+      return extractJmaTempMap(data);
+    }
+
+    async function updateTemperaturesFromJma(showFeedback = true) {
+      if (jmaSyncInProgress) return;
+      jmaSyncInProgress = true;
+      try {
+        const codesNeeded = Array.from(new Set(
+          appState.days.map(d => (JMA_AREA_BY_DAY[d.dayNum] || JMA_AREA_BY_DAY[1]).code)
+        ));
+        const mapsByCode = {};
+        let anySuccess = false;
+        for (const code of codesNeeded) {
+          try {
+            mapsByCode[code] = await fetchJmaAreaTemps(code);
+            anySuccess = true;
+          } catch (e) {
+            mapsByCode[code] = {};
+          }
+        }
+        if (!anySuccess) {
+          if (showFeedback) showToast('無法取得 JMA 氣溫，保留目前數值');
+          return;
+        }
+        let updatedCount = 0;
+        const nowIso = new Date().toISOString();
+        appState.days.forEach(d => {
+          const areaCfg = JMA_AREA_BY_DAY[d.dayNum] || JMA_AREA_BY_DAY[1];
+          const iso = parseDayDateToIso(d.dateLabel);
+          const tempMap = mapsByCode[areaCfg.code] || {};
+          if (iso && tempMap[iso]) {
+            d.tempRange = `${areaCfg.label} ${tempMap[iso]}`;
+            d.tempSource = 'JMA';
+            d.tempUpdatedAt = nowIso;
+            updatedCount += 1;
+          }
+        });
+        appState.jmaWeather = {
+          lastCheckedAt: nowIso,
+          lastUpdatedCount: updatedCount
+        };
+        saveState({ scope: 'schedule' });
+        renderApp();
+        if (showFeedback) {
+          if (updatedCount > 0) {
+            showToast(`已更新 ${updatedCount} 天的 JMA 氣溫`);
+          } else {
+            showToast('JMA 目前尚無 1/3–1/9 預報，保留現有氣溫');
+          }
+        }
+      } finally {
+        jmaSyncInProgress = false;
+      }
+    }
+    window.updateTemperaturesFromJma = updateTemperaturesFromJma;
+
+    const JMA_AUTO_INTERVAL_MS = 6 * 60 * 60 * 1000; // 6 hours
+    function maybeAutoUpdateJmaTemperatures(reason = 'load') {
+      const lastChecked = Date.parse(appState.jmaWeather?.lastCheckedAt || '') || 0;
+      const now = Date.now();
+      const hasAnyJma = Array.isArray(appState.days) && appState.days.some(d => d.tempSource === 'JMA');
+      if (reason === 'day-change' && hasAnyJma && (now - lastChecked) < JMA_AUTO_INTERVAL_MS) {
+        return;
+      }
+      if ((now - lastChecked) < JMA_AUTO_INTERVAL_MS && lastChecked > 0) {
+        return;
+      }
+      updateTemperaturesFromJma(false);
+    }
+    window.maybeAutoUpdateJmaTemperatures = maybeAutoUpdateJmaTemperatures;
+
+    // 主渲染函式
+    function renderApp() {
+      const main = document.getElementById('main-content');
+      if (!main) return;
+      updateTabsUI();
+      switch (appState.activeTab) {
+        case 'metro': main.innerHTML = renderMetroTab(); break;
+        case 'shopping': main.innerHTML = renderShoppingTab(); break;
+        case 'stats': main.innerHTML = renderStatsTab(); break;
+        case 'settle': main.innerHTML = renderSettleTab(); break;
+        case 'currency': main.innerHTML = renderCurrencyTab(); break;
+        case 'jpcards': main.innerHTML = renderJpCardsTab(); break;
+        case 'schedule':
+        default: main.innerHTML = renderScheduleTab(); break;
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        renderApp();
+      } catch (err) {
+        const main = document.getElementById('main-content');
+        if (main) {
+          main.innerHTML = `<div class="rounded-3xl bg-[#FCFBF9] border border-[#E2D3C2] p-5 text-xs space-y-2"><div class="font-serif font-bold text-sm text-[#3A2B22]">載入時發生錯誤</div><p class="text-[#7A5E4A]">可嘗試重新整理或開啟同步設定檢查本機／雲端資料。</p></div>`;
+        }
+      }
+      maybeAutoUpdateJmaTemperatures('load');
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) maybeAutoUpdateJmaTemperatures('resume');
+      });
+      const sheetUrl = getSavedSheetUrl();
+      if (sheetUrl) {
+        pullFromSheetNow(false);
+        setInterval(() => {
+          if (!document.hidden) pullFromSheetNow(false);
+        }, 12000);
+      }
+    });
+  </script>
+</body>
+</html>
